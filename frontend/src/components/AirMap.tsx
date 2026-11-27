@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import axios from 'axios';
-import { MapPin, Navigation } from 'lucide-react';
+import { Crosshair, MapPin } from 'lucide-react';
 import { AQIInfo } from '../types';
 
 interface AirMapProps {
@@ -16,27 +16,23 @@ interface AirMapProps {
   isLoading?: boolean;
 }
 
-// Custom pulsing Leaflet marker icon using SVG to avoid missing asset paths
-const createCustomMarker = (color: string = '#06b6d4') => {
+const createCustomMarker = (color: string = '#14b8a6', isLoading: boolean = false) => {
   return L.divIcon({
     className: 'custom-pin-marker',
     html: `
-      <div style="position: relative; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-        <div style="position: absolute; width: 32px; height: 32px; border-radius: 50%; background-color: ${color}; opacity: 0.35; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
-        <div style="position: relative; width: 22px; height: 22px; border-radius: 50%; background-color: ${color}; border: 3px solid #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;">
-          <div style="width: 6px; height: 6px; border-radius: 50%; background-color: white;"></div>
-        </div>
+      <div style="position: relative; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+        ${isLoading ? `<div style="position: absolute; width: 28px; height: 28px; border-radius: 50%; background-color: ${color}; opacity: 0.35; animation: ping 1.2s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>` : ''}
+        <div style="position: relative; width: 16px; height: 16px; border-radius: 50%; background-color: ${color}; border: 2.5px solid #09090b; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.85), 0 4px 10px rgba(0,0,0,0.65);"></div>
       </div>
     `,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    popupAnchor: [0, -16],
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    popupAnchor: [0, -14],
   });
 };
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
-// Map click listener hook
 const MapClickHandler: React.FC<{
   onSelect: (lat: number, lon: number, displayName?: string) => void;
   onLocationNameResolved?: (name: string) => void;
@@ -54,11 +50,9 @@ const MapClickHandler: React.FC<{
       const lon = ((wrapped.lng + 180) % 360 + 360) % 360 - 180;
       const currentClickId = ++clickCounterRef.current;
 
-      // 1. Immediately trigger location selection and fresh data calculation
       const fallbackName = `${lat.toFixed(3)}°, ${lon.toFixed(3)}°`;
       onSelectRef.current(lat, lon, fallbackName);
 
-      // 2. Fetch reverse-geocoded place name asynchronously in the background with timeout
       try {
         const res = await axios.get(`${API_BASE}/api/reverse-geocode/${lat}/${lon}`, {
           timeout: 4000,
@@ -67,7 +61,7 @@ const MapClickHandler: React.FC<{
         const { city, region, country } = res.data || {};
         const parts = [city, region, country].filter(Boolean);
         if (parts.length > 0 && onNameRef.current) {
-          onNameRef.current(parts.join(", "));
+          onNameRef.current(parts.join(', '));
           return;
         }
       } catch {
@@ -81,7 +75,7 @@ const MapClickHandler: React.FC<{
         const bdcData = bdcRes.data || {};
         const parts = [bdcData.city || bdcData.locality, bdcData.principalSubdivision, bdcData.countryName].filter(Boolean);
         if (parts.length > 0 && onNameRef.current) {
-          onNameRef.current(parts.join(", "));
+          onNameRef.current(parts.join(', '));
         }
       } catch {
         /* keep existing coordinate fallback */
@@ -91,11 +85,10 @@ const MapClickHandler: React.FC<{
   return null;
 };
 
-// Auto pan controller when coordinates change
 const MapViewController: React.FC<{ lat: number; lon: number }> = ({ lat, lon }) => {
   const map = useMap();
   useEffect(() => {
-    map.flyTo([lat, lon], map.getZoom(), { duration: 1.2 });
+    map.flyTo([lat, lon], map.getZoom(), { duration: 1.0 });
   }, [lat, lon, map]);
   return null;
 };
@@ -110,22 +103,32 @@ export const AirMap: React.FC<AirMapProps> = ({
   aqiValue,
   isLoading = false,
 }) => {
-  const isCalculating = isLoading;
-  const markerColor = isCalculating ? '#06b6d4' : (aqiInfo?.color || '#06b6d4');
-  const customIcon = createCustomMarker(markerColor);
+  const markerColor = isLoading ? '#a1a1aa' : (aqiInfo?.color || '#14b8a6');
+  const customIcon = createCustomMarker(markerColor, isLoading);
   const markerRef = useRef<L.Marker>(null);
 
-  useEffect(() => {
-    if (markerRef.current) {
-      markerRef.current.openPopup();
-    }
-  }, [lat, lon]);
-
   return (
-    <div className="relative w-full h-[420px] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-900">
-      <div className="absolute top-3 left-3 z-[400] flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs text-slate-300 pointer-events-none shadow-lg">
-        <MapPin className="w-4 h-4 text-cyan-400" />
-        <span>Click anywhere on the map to inspect air quality</span>
+    <div className="relative w-full h-[360px] lg:h-full min-h-[360px] rounded-xl overflow-hidden border border-zinc-800/90 bg-[#09090b]">
+      {/* Subtle Top-Left Map Hint */}
+      <div className="absolute top-3 left-3 z-[400] flex items-center gap-1.5 bg-[#09090b]/85 backdrop-blur-md px-2.5 py-1.5 rounded-md border border-zinc-800 text-[11px] text-zinc-400 pointer-events-none">
+        <Crosshair className="w-3.5 h-3.5 text-zinc-400" />
+        <span>Click map to sample any coordinates</span>
+      </div>
+
+      {/* Subtle Bottom-Left Station Pill */}
+      <div className="absolute bottom-3 left-3 z-[400] flex items-center gap-2 bg-[#09090b]/90 backdrop-blur-md px-3 py-1.5 rounded-md border border-zinc-800 text-[11px] pointer-events-none">
+        <span
+          className="w-2 h-2 rounded-full flex-shrink-0"
+          style={{ backgroundColor: markerColor }}
+        />
+        <span className="text-zinc-200 font-medium truncate max-w-[160px]">
+          {locationName || `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`}
+        </span>
+        {!isLoading && aqiValue != null && (
+          <span className="text-zinc-400 font-mono tabular-nums border-l border-zinc-800 pl-2">
+            AQI {aqiValue}
+          </span>
+        )}
       </div>
 
       <MapContainer
@@ -136,67 +139,45 @@ export const AirMap: React.FC<AirMapProps> = ({
         className="w-full h-full"
       >
         <TileLayer
-          attribution='&copy; OpenStreetMap contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
         <MapClickHandler onSelect={onSelect} onLocationNameResolved={onLocationNameResolved} />
         <MapViewController lat={lat} lon={lon} />
         <Marker ref={markerRef} position={[lat, lon]} icon={customIcon}>
           <Popup>
-            <div className="p-1 space-y-1.5 text-slate-200 min-w-[170px]">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
-                <MapPin className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
-                <span className="truncate max-w-[200px]">
+            <div className="p-0.5 space-y-1.5 text-zinc-200 min-w-[170px]">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-100">
+                <MapPin className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
+                <span className="truncate max-w-[190px]">
                   {locationName || `${lat.toFixed(4)}, ${lon.toFixed(4)}`}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-                <Navigation className="w-3 h-3 text-cyan-500 flex-shrink-0" />
-                <span>{lat.toFixed(4)}, {lon.toFixed(4)}</span>
+              <div className="text-[10px] text-zinc-500 font-mono tabular-nums">
+                {lat.toFixed(4)}°, {lon.toFixed(4)}°
               </div>
 
-              {isCalculating ? (
-                <div className="space-y-1 pt-0.5">
-                  <div className="text-sm font-semibold flex items-center gap-2">
-                    <span className="text-slate-300">AQI:</span>
-                    <span className="px-2 py-0.5 rounded text-xs font-bold text-cyan-300 bg-cyan-950/90 border border-cyan-500/40 animate-pulse">
-                      Calculating...
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-cyan-400/90 leading-tight flex items-center gap-1">
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping flex-shrink-0" />
-                    Measuring real-time sensors...
-                  </p>
-                </div>
+              {isLoading ? (
+                <div className="text-xs text-zinc-400 pt-1">Sampling atmospheric station...</div>
               ) : aqiValue != null ? (
-                <div className="space-y-1 pt-0.5">
-                  <div className="text-sm font-semibold flex items-center gap-2">
-                    <span>AQI:</span>
+                <div className="space-y-1 pt-0.5 border-t border-zinc-800/80">
+                  <div className="flex items-center gap-2 pt-1">
+                    <span className="text-xs text-zinc-400">US AQI</span>
                     <span
-                      className="px-2 py-0.5 rounded text-xs font-bold text-white shadow-sm"
-                      style={{ backgroundColor: aqiInfo?.color || '#06b6d4' }}
+                      className="px-1.5 py-0.5 rounded text-[11px] font-semibold text-white font-mono tabular-nums"
+                      style={{ backgroundColor: aqiInfo?.color || '#14b8a6' }}
                     >
-                      {aqiValue} - {aqiInfo?.category || 'Moderate'}
+                      {aqiValue} · {aqiInfo?.category || 'Moderate'}
                     </span>
                   </div>
                   {aqiInfo?.description && (
-                    <p className="text-[11px] text-slate-300 max-w-[200px] leading-tight">
+                    <p className="text-[11px] text-zinc-400 max-w-[200px] leading-snug">
                       {aqiInfo.description}
                     </p>
                   )}
                 </div>
               ) : (
-                <div className="space-y-1 pt-0.5">
-                  <div className="text-sm font-semibold flex items-center gap-2">
-                    <span className="text-slate-300">AQI:</span>
-                    <span className="px-2 py-0.5 rounded text-xs font-bold text-slate-300 bg-slate-800 border border-slate-700">
-                      Unavailable
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-slate-400 leading-tight">
-                    Sensor readings unavailable for this location.
-                  </p>
-                </div>
+                <div className="text-xs text-zinc-500 pt-1">Sensor readings unavailable.</div>
               )}
             </div>
           </Popup>

@@ -230,18 +230,17 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
   const cards = getGuidance(aqiValue);
 
   const getStatusBadge = (card: ActionCard) => {
-    // Category-specific badge labels and colors for danger/restriction states
     if (card.status === 'danger') {
       switch (card.category) {
         case 'ventilation':
           return (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-sky-400 bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-sky-400">
               <Home className="w-3 h-3" /> Adjust
             </span>
           );
         case 'mask':
           return (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-orange-400 bg-orange-500/10 border border-orange-500/30 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-orange-400">
               <Shield className="w-3 h-3" /> Recommended
             </span>
           );
@@ -249,7 +248,7 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
         case 'sensitive':
         default:
           return (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-rose-400">
               <XCircle className="w-3 h-3" /> Restrict
             </span>
           );
@@ -258,61 +257,59 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
 
     if (card.status === 'caution') {
       return (
-        <span className="flex items-center gap-1 text-[11px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full">
+        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-400">
           <AlertTriangle className="w-3 h-3" /> Caution
         </span>
       );
     }
 
     return (
-      <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-400">
         <CheckCircle2 className="w-3 h-3" /> Safe
       </span>
     );
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/60 backdrop-blur-xl p-5 shadow-xl space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-slate-800 border border-slate-700/80 text-cyan-400">
-            <HeartPulse className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-base sm:text-lg font-bold text-white">Health Advisory & Protective Measures</h2>
-            <p className="text-xs text-slate-400">
-              Guidance for current air quality level: <span className="font-semibold text-slate-200">{aqiInfo.category}</span>
-            </p>
-          </div>
+    <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-5 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 className="text-sm sm:text-base font-semibold text-zinc-100">
+            Health &amp; Exposure Guidance
+          </h2>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            WHO &amp; EPA advisory for current reading ({aqiInfo.category})
+          </p>
         </div>
+        <span
+          className="text-[11px] font-medium px-2.5 py-0.5 rounded-md border self-start sm:self-auto"
+          style={{
+            backgroundColor: `${aqiInfo.color}15`,
+            color: aqiInfo.color,
+            borderColor: `${aqiInfo.color}35`,
+          }}
+        >
+          {aqiInfo.category}
+        </span>
       </div>
 
-      <div
-        className="grid gap-4 w-full"
-        style={{
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          maxWidth: '100%',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {cards.map((card, idx) => (
           <div
             key={idx}
-            className="rounded-xl border border-slate-800/80 bg-slate-950/70 p-4 flex flex-col justify-between space-y-3 hover:border-slate-700/80 transition-colors shadow-sm"
+            className="rounded-lg border border-zinc-800/80 bg-[#09090b]/60 p-4 flex flex-col justify-between space-y-3 hover:border-zinc-700/80 transition-colors"
           >
-            <div className="flex items-start justify-between">
-              <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
-                {card.icon}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-zinc-400 flex-shrink-0">{card.icon}</span>
+                <h3 className="text-xs font-semibold text-zinc-100 truncate">{card.title}</h3>
               </div>
               {getStatusBadge(card)}
             </div>
 
-            <div className="space-y-1">
-              <h3 className="text-sm font-semibold text-white">{card.title}</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {card.advice}
-              </p>
-            </div>
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              {card.advice}
+            </p>
           </div>
         ))}
       </div>

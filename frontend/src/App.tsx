@@ -20,9 +20,7 @@ import { SearchBar } from './components/SearchBar';
 import {
   RefreshCw,
   Wind,
-  MapPin,
-  Clock,
-  Compass,
+  AlertCircle,
   TrendingUp,
 } from 'lucide-react';
 
@@ -218,96 +216,88 @@ export const App: React.FC = () => {
   const isAnyLoading = isAirQualityLoading || isTrendsLoading || isForecastLoading;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-50 backdrop-blur-xl bg-slate-950/80 border-b border-slate-800">
-        <div className="max-w-[1700px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-cyan-400 shadow-sm">
-              <Wind className="w-5 h-5" />
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col font-sans">
+      {/* Top Command Bar */}
+      <header className="sticky top-0 z-50 bg-[#09090b]/90 backdrop-blur-md border-b border-zinc-800/80">
+        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-teal-400">
+              <Wind className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-base sm:text-lg font-bold tracking-tight text-white">
-                  AeroTrack
-                </h1>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-800">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  Atmospheric Telemetry
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400 hidden sm:block">
-                Open-Meteo Environmental Intelligence & XGBoost 24-Hour Forecasting
-              </p>
+            <div className="flex items-center gap-2.5">
+              <span className="text-sm sm:text-base font-semibold tracking-tight text-zinc-50">
+                AeroTrack
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-400 border-l border-zinc-800 pl-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Live
+              </span>
             </div>
           </div>
 
-          {/* Quick Refresh & Time */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 flex-1 justify-end">
+            <SearchBar onSelect={handleSelect} />
             {lastUpdated && (
-              <span className="hidden md:flex items-center gap-1.5 text-xs text-slate-400">
-                <Clock className="w-3.5 h-3.5 text-slate-500" />
-                Updated at {lastUpdated}
+              <span className="hidden lg:inline-block text-[11px] text-zinc-500 font-mono tabular-nums whitespace-nowrap pl-1">
+                {lastUpdated}
               </span>
             )}
             <button
               onClick={() => fetchAllData(lat, lon)}
               disabled={isAnyLoading}
-              className="p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition-all disabled:opacity-50"
-              title="Refresh Data"
+              className="p-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-800/80 text-zinc-400 hover:text-zinc-100 transition-colors disabled:opacity-50 flex-shrink-0"
+              title="Refresh Telemetry"
+              aria-label="Refresh Telemetry"
             >
-              <RefreshCw className={`w-4 h-4 ${isAnyLoading ? 'animate-spin text-cyan-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isAnyLoading ? 'animate-spin text-teal-400' : ''}`} />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-[1700px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Search & Location Bar */}
-        <section className="bg-slate-900/70 border border-slate-800 backdrop-blur-md rounded-2xl p-4 shadow-xl space-y-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            {/* Autocomplete Search Bar */}
-            <SearchBar onSelect={handleSelect} />
-
-            {/* Current Selected Location Indicator */}
-            <div className="flex items-center gap-2 text-slate-300">
-              <MapPin className="w-4 h-4 text-cyan-400 flex-shrink-0" />
-              <span className="text-sm font-bold text-white">{locationName}</span>
-              <span className="text-xs text-slate-400 font-mono">
-                ({lat.toFixed(3)}°, {lon.toFixed(3)}°)
-              </span>
-            </div>
+      {/* Main Content */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+        {/* Location Context & Quick Station Switcher */}
+        <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-50">
+              {locationName}
+            </h1>
+            <span className="text-xs text-zinc-500 font-mono tabular-nums">
+              {formatCoords(lat, lon)}
+            </span>
           </div>
 
-          {/* Preset City Quick Buttons */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1">
-            <span className="text-xs font-medium text-slate-400 flex items-center gap-1 flex-shrink-0">
-              <Compass className="w-3.5 h-3.5 text-slate-500" /> Presets:
-            </span>
-            {PRESET_LOCATIONS.map((preset) => (
-              <button
-                key={preset.name}
-                onClick={() => handleSelectLocation(preset.lat, preset.lon, `${preset.name}, ${preset.country}`)}
-                className={`px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
-                  Math.abs(lat - preset.lat) < 0.05 && Math.abs(lon - preset.lon) < 0.05
-                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50 shadow-sm'
-                    : 'bg-slate-950/80 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
-                }`}
-              >
-                {preset.name}
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+            {PRESET_LOCATIONS.map((preset) => {
+              const isActive = Math.abs(lat - preset.lat) < 0.05 && Math.abs(lon - preset.lon) < 0.05;
+              return (
+                <button
+                  key={preset.name}
+                  onClick={() => handleSelectLocation(preset.lat, preset.lon, `${preset.name}, ${preset.country}`)}
+                  className={`px-3 py-1 rounded-md text-xs whitespace-nowrap transition-colors border ${
+                    isActive
+                      ? 'bg-zinc-100 text-zinc-950 border-zinc-100 font-medium'
+                      : 'bg-zinc-900/70 text-zinc-400 border-zinc-800/90 hover:border-zinc-700 hover:text-zinc-200'
+                  }`}
+                >
+                  {preset.name}
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        {/* Dismissible Alert Banner above the Map */}
+        {/* Dismissible Alert Banner */}
         {error && (
-          <div className="bg-rose-950/40 border border-rose-500/30 text-rose-200 px-4 py-3 rounded-xl mb-6 flex items-center justify-between shadow-sm">
-            <span className="font-medium text-xs sm:text-sm">{error}</span>
+          <div className="bg-rose-950/30 border border-rose-500/30 text-rose-200 px-4 py-2.5 rounded-lg flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs sm:text-sm">
+              <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
             <button
               onClick={() => setError(null)}
-              className="text-rose-300 hover:text-white text-lg font-semibold leading-none px-2 py-1 rounded transition-colors focus:outline-none"
+              className="text-rose-300 hover:text-white text-base leading-none px-1.5 py-0.5 rounded transition-colors focus:outline-none"
               aria-label="Dismiss alert"
             >
               ×
@@ -315,24 +305,18 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Map and Main Live Cards Row */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Leaflet Map (Left Column) */}
-          <div className="lg:col-span-5 space-y-3">
-            <div className="flex flex-col gap-1.5">
-              <h2 className="text-sm font-bold text-slate-300 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-cyan-400" />
-                Interactive Air Quality Map
-              </h2>
-              <div className="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 shadow-sm">
-                <div className="text-xs text-slate-400 font-medium">
-                  Selected: <span className="text-sm font-bold text-white">{locationName}</span>
-                </div>
-                <div className="text-[11px] text-slate-400 font-mono mt-0.5">
-                  {formatCoords(lat, lon)}
-                </div>
-              </div>
-            </div>
+        {/* Primary Telemetry & Spatial Map Row */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div className="lg:col-span-7 min-w-0 w-full">
+            <PollutantCards
+              data={airQuality}
+              trends={trends}
+              isLoading={isAirQualityLoading}
+              onRetry={() => fetchAllData(lat, lon)}
+            />
+          </div>
+
+          <div className="lg:col-span-5 min-w-0 w-full">
             <AirMap
               lat={lat}
               lon={lon}
@@ -344,50 +328,37 @@ export const App: React.FC = () => {
               isLoading={isAirQualityLoading}
             />
           </div>
-
-          {/* Pollutant Cards & Highlights (Right Column) */}
-          <div className="lg:col-span-7 min-w-0 w-full">
-            <div className="mb-2 text-xs font-semibold text-slate-300">
-              Showing data for: <span className="text-white font-bold">{locationName}</span>
-            </div>
-            <PollutantCards
-              data={airQuality}
-              trends={trends}
-              isLoading={isAirQualityLoading}
-              onRetry={() => fetchAllData(lat, lon)}
-            />
-          </div>
         </section>
 
-        {/* Health Advisory & Protective Measures */}
-        {airQuality && !isAirQualityLoading && (
-          <Recommendations
-            aqiValue={airQuality.us_aqi}
-            aqiInfo={airQuality.aqi_info}
-          />
-        )}
-
-        {/* Charts Grid: 7-Day Trends and 24-Hour ML Forecast */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* 7-Day Historical Trend Chart */}
-          <div>
+        {/* Analytical Time-Series & ML Forecast Row */}
+        <section className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <div className="min-w-0">
             {isTrendsLoading && !trends ? (
-              <div className="h-[470px] rounded-2xl border border-slate-800 bg-slate-900/40 animate-pulse flex items-center justify-center">
-                <p className="text-sm text-slate-400">Loading 7-day trend history...</p>
+              <div className="h-[440px] rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-5 flex flex-col justify-between animate-pulse">
+                <div className="flex justify-between items-center">
+                  <div className="space-y-2">
+                    <div className="h-4 w-40 bg-zinc-800 rounded" />
+                    <div className="h-3 w-56 bg-zinc-800/70 rounded" />
+                  </div>
+                  <div className="h-8 w-36 bg-zinc-800 rounded-lg" />
+                </div>
+                <div className="h-[260px] w-full bg-zinc-800/30 rounded-lg" />
+                <div className="h-3 w-64 bg-zinc-800/50 rounded mx-auto" />
               </div>
             ) : trends ? (
               <TrendChart data={trends} />
             ) : (
-              <div className="h-[470px] rounded-2xl border border-slate-800 bg-slate-900/40 flex flex-col items-center justify-center p-6 text-center space-y-3">
-                <TrendingUp className="w-10 h-10 text-slate-600" />
-                <h3 className="text-sm font-semibold text-slate-300">7-Day Trend History Unavailable</h3>
-                <p className="text-xs text-slate-500 max-w-sm">Historical air quality observations could not be loaded for these coordinates.</p>
+              <div className="h-[440px] rounded-xl border border-zinc-800/90 bg-zinc-900/40 flex flex-col items-center justify-center p-6 text-center space-y-2.5">
+                <TrendingUp className="w-8 h-8 text-zinc-600" />
+                <h3 className="text-sm font-medium text-zinc-300">7-Day Trend History Unavailable</h3>
+                <p className="text-xs text-zinc-500 max-w-sm">
+                  Historical air quality observations could not be loaded for these coordinates.
+                </p>
               </div>
             )}
           </div>
 
-          {/* 24-Hour XGBoost Forecast Chart */}
-          <div>
+          <div className="min-w-0">
             <ForecastChart
               data={forecast}
               isLoading={isForecastLoading}
@@ -395,16 +366,22 @@ export const App: React.FC = () => {
             />
           </div>
         </section>
+
+        {/* Health & Exposure Guidance */}
+        {airQuality && !isAirQualityLoading && (
+          <Recommendations
+            aqiValue={airQuality.us_aqi}
+            aqiInfo={airQuality.aqi_info}
+          />
+        )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950/90 py-6 mt-12 text-center text-xs text-slate-400 space-y-1">
-        <p className="font-medium text-slate-300">
-          AeroTrack • Environmental Intelligence & Atmospheric Forecasting Platform
-        </p>
-        <p className="text-slate-500">
-          Open-Meteo Atmospheric Observation Network • XGBoost Conformal Inference Engine
-        </p>
+      {/* Minimalist Footer */}
+      <footer className="border-t border-zinc-800/80 bg-[#09090b] py-5 mt-8">
+        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+          <span className="font-medium text-zinc-400">AeroTrack</span>
+          <span>Open-Meteo Atmospheric Observation Network · XGBoost Conformal Forecasting</span>
+        </div>
       </footer>
     </div>
   );

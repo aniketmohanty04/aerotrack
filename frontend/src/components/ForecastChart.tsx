@@ -11,7 +11,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 import { ForecastData } from '../types';
-import { Activity, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 interface ForecastChartProps {
   data?: ForecastData | null;
@@ -19,41 +19,15 @@ interface ForecastChartProps {
   error?: string | null;
 }
 
-// Reusable unit badge with hover info tooltip
-const Ugm3Unit: React.FC<{ iconSize?: string }> = ({ iconSize = 'w-3 h-3' }) => (
-  <span
-    title="Micrograms per cubic meter — the standard unit for measuring air pollutant concentration."
-    className="cursor-help inline-flex items-center gap-1 text-slate-400 hover:text-cyan-300 transition-colors"
-  >
-    <span>µg/m³</span>
-    <Info className={`${iconSize} opacity-75`} />
-  </span>
-);
-
-// Reusable two-line SVG label renderer for Recharts ReferenceLine
-const twoLineLabel = (title: string, subtitle: string, color: string) => ({ viewBox }: any) => {
+const rightEdgeLabel = (title: string, subtitle: string, color: string) => ({ viewBox }: any) => {
   const x = (viewBox?.width ?? 0) + (viewBox?.x ?? 0) + 8;
   const y = (viewBox?.y ?? 0) + ((viewBox?.height ?? 0) / 2);
   return (
     <g>
-      <text
-        x={x}
-        y={y - 8}
-        fill={color}
-        fontSize={12}
-        fontWeight={600}
-        dominantBaseline="middle"
-      >
+      <text x={x} y={y - 5} fill={color} fontSize={11} fontWeight={600} dominantBaseline="middle">
         {title}
       </text>
-      <text
-        x={x}
-        y={y + 6}
-        fill={color}
-        fontSize={10}
-        opacity={0.7}
-        dominantBaseline="middle"
-      >
+      <text x={x} y={y + 8} fill="#71717a" fontSize={9.5} dominantBaseline="middle">
         {subtitle}
       </text>
     </g>
@@ -63,41 +37,40 @@ const twoLineLabel = (title: string, subtitle: string, color: string) => ({ view
 export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, error }) => {
   if (isLoading) {
     return (
-      <div className="h-[470px] rounded-2xl border border-slate-800 bg-slate-900/50 flex flex-col items-center justify-center text-center p-6 space-y-4">
-        <div className="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-cyan-400">
-          <Activity className="w-6 h-6 animate-pulse" />
+      <div className="h-[440px] rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-5 flex flex-col justify-between animate-pulse">
+        <div className="flex justify-between items-center">
+          <div className="space-y-2">
+            <div className="h-4 w-44 bg-zinc-800 rounded" />
+            <div className="h-3 w-64 bg-zinc-800/70 rounded" />
+          </div>
+          <div className="h-6 w-28 bg-zinc-800 rounded-md" />
         </div>
-        <div className="space-y-1.5 max-w-sm">
-          <h3 className="text-sm font-semibold text-white flex items-center justify-center gap-2">
-            <span>Computing Atmospheric Forecast</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-          </h3>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Evaluating Open-Meteo atmospheric telemetry and computing 24-hour PM2.5 projections with conformal uncertainty bounds.
-          </p>
+        <div className="grid grid-cols-4 gap-3 py-2 border-y border-zinc-800/70">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="space-y-1.5">
+              <div className="h-2.5 w-16 bg-zinc-800 rounded" />
+              <div className="h-4 w-12 bg-zinc-800/80 rounded" />
+            </div>
+          ))}
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-950/80 border border-slate-800 px-3 py-1.5 rounded-full">
-          <span>Conformal Uncertainty Bounds • Numerical Model Evaluation</span>
-        </div>
+        <div className="h-[240px] w-full bg-zinc-800/30 rounded-lg" />
+        <div className="h-3 w-64 bg-zinc-800/50 rounded mx-auto" />
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="h-[470px] rounded-2xl border border-slate-800 bg-slate-900/50 flex flex-col items-center justify-center text-center p-6 space-y-4">
-        <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-          <AlertTriangle className="w-6 h-6" />
+      <div className="h-[440px] rounded-xl border border-zinc-800/90 bg-zinc-900/40 flex flex-col items-center justify-center text-center p-6 space-y-3">
+        <div className="w-10 h-10 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-400">
+          <AlertTriangle className="w-5 h-5" />
         </div>
-        <div className="space-y-1.5 max-w-md">
-          <h3 className="text-sm font-semibold text-white">
+        <div className="space-y-1 max-w-md">
+          <h3 className="text-sm font-semibold text-zinc-200">
             Forecast Unavailable
           </h3>
-          <p className="text-xs text-slate-300 leading-relaxed">
-            {error || "Historical air quality observations are unavailable or insufficient for this location."}
-          </p>
-          <p className="text-[11px] text-slate-500 leading-relaxed">
-            AeroTrack never silently fabricates PM2.5 readings. All data is verified against genuine Open-Meteo atmospheric telemetry.
+          <p className="text-xs text-zinc-400 leading-relaxed">
+            {error || 'Historical air quality observations are unavailable or insufficient for this location.'}
           </p>
         </div>
       </div>
@@ -106,7 +79,6 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
 
   const { forecast, forecast_average, forecast_min, forecast_max, current_pm25, days_trained, training_samples } = data;
 
-  // Dynamic Y-axis scaling with clean round numbers including predicted values, upper bounds, and WHO target (15)
   const allYValues: number[] = [15];
   const lowerBounds: number[] = [];
   const upperBounds: number[] = [];
@@ -128,11 +100,9 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
   const p10Min = lowerBounds.length ? Math.min(...lowerBounds) : forecast_min;
   const p90Max = upperBounds.length ? Math.max(...upperBounds) : forecast_max;
 
-  // Add vertical breathing room: round up to dataMax + 15
   const dataMax = Math.max(...allYValues);
   const roundedMax = Math.max(40, Math.ceil(dataMax + 15));
 
-  // Determine clean tick intervals based on roundedMax
   let step = 20;
   if (roundedMax <= 50) {
     step = 10;
@@ -149,7 +119,6 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
     yTicks.push(val);
   }
 
-  // Dynamic Trajectory Evaluation
   const predValues = forecast
     .map((f) => f.predicted_pm25)
     .filter((v): v is number => typeof v === 'number' && !isNaN(v));
@@ -159,28 +128,19 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
   const firstPred = predValues[0] ?? current_pm25;
   const lastPred = predValues[predValues.length - 1] ?? current_pm25;
 
-  let trajectoryText = 'Relatively Stable';
-  let trajectoryColor = 'text-cyan-400';
+  let trajectoryText = 'Stable';
+  let trajectoryColor = 'text-zinc-300';
   if (predRange < 3) {
-    trajectoryText = 'Relatively Stable';
-    trajectoryColor = 'text-cyan-400';
+    trajectoryText = 'Stable';
+    trajectoryColor = 'text-teal-400';
   } else if (lastPred > firstPred) {
-    trajectoryText = 'Rising Trajectory';
+    trajectoryText = 'Rising';
     trajectoryColor = 'text-rose-400';
   } else if (lastPred < firstPred) {
-    trajectoryText = 'Falling Trajectory';
+    trajectoryText = 'Improving';
     trajectoryColor = 'text-emerald-400';
-  } else {
-    trajectoryText = 'Variable Trajectory';
-    trajectoryColor = 'text-amber-400';
   }
 
-  // Plain-English Summary Line above the Forecast Chart
-  let forecastSummaryText = "Tomorrow's air is expected to be safe.";
-  let forecastSummaryStyle = 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
-  let ForecastSummaryIcon = CheckCircle2;
-
-  // Format axis tick to short clean label e.g. "Now", "6 PM", "9 PM"
   const formatAxisTick = (tickVal: string) => {
     if (!tickVal || tickVal === 'Now') return 'Now';
     if (tickVal.includes('T')) {
@@ -216,7 +176,6 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
     return val;
   };
 
-  // Prepare chart data starting with "Now" (step 0, measured current PM2.5) followed by predictions
   const nowPoint = {
     step: 0,
     time: data.current_time || new Date().toISOString(),
@@ -236,18 +195,8 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
       display_time: safeDisplayTime(pt.display_time),
       confidence_range: [pt.lower_bound, pt.upper_bound],
       is_now: false,
-    }))
+    })),
   ];
-
-  if (forecast_average > 55) {
-    forecastSummaryText = "Tomorrow's air is expected to be unhealthy — limit outdoor activity.";
-    forecastSummaryStyle = 'bg-rose-500/10 border-rose-500/30 text-rose-300';
-    ForecastSummaryIcon = AlertTriangle;
-  } else if (forecast_average > 35) {
-    forecastSummaryText = "Tomorrow's air may be unhealthy for sensitive groups.";
-    forecastSummaryStyle = 'bg-amber-500/10 border-amber-500/30 text-amber-300';
-    ForecastSummaryIcon = AlertTriangle;
-  }
 
   const isConformal = data.interval_method === 'split_conformal_prediction';
 
@@ -255,19 +204,21 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
     if (active && payload && payload.length) {
       const point = payload[0].payload;
       return (
-        <div className="bg-slate-900/95 border border-cyan-500/40 p-3 rounded-xl shadow-2xl backdrop-blur-md text-xs space-y-1">
-          <p className="text-slate-400 text-[11px] font-medium">
-            {point.display_date} • {point.display_time}
+        <div className="bg-[#111114] border border-zinc-800 p-3 rounded-lg shadow-xl text-xs space-y-1.5 min-w-[175px]">
+          <p className="text-zinc-400 text-[11px] font-mono border-b border-zinc-800/80 pb-1">
+            {point.display_date} · {point.display_time}
           </p>
-          {/* Line 1 (bold) */}
-          <div className="text-sm font-bold text-cyan-300 flex items-center gap-1">
-            <span>Expected: {point.predicted_pm25}</span>
-            <Ugm3Unit iconSize="w-2.5 h-2.5" />
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-zinc-400">Expected PM2.5</span>
+            <span className="font-semibold text-teal-400 font-mono tabular-nums">
+              {point.predicted_pm25} µg/m³
+            </span>
           </div>
-          {/* Line 2 */}
-          <div className="text-xs text-slate-200 flex items-center gap-1">
-            <span>{isConformal ? '90% Conformal Interval' : 'Estimate Range'}: {point.lower_bound} to {point.upper_bound}</span>
-            <Ugm3Unit iconSize="w-2.5 h-2.5" />
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-zinc-400">{isConformal ? '90% Interval' : 'Range'}</span>
+            <span className="text-zinc-200 font-mono tabular-nums">
+              {point.lower_bound}–{point.upper_bound}
+            </span>
           </div>
         </div>
       );
@@ -276,163 +227,114 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-xl backdrop-blur-xl space-y-4">
-      {/* Dynamic Plain-English Summary Line */}
-      <div className={`px-3.5 py-2 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 ${forecastSummaryStyle}`}>
-        <div className="flex items-center gap-2">
-          <ForecastSummaryIcon className="w-4 h-4 flex-shrink-0" />
-          <span>{forecastSummaryText}</span>
+    <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-5 space-y-4">
+      {/* Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm sm:text-base font-semibold text-zinc-100">
+            24-Hour PM2.5 Forecast
+          </h2>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            {data.data_source === 'live_open_meteo'
+              ? 'Open-Meteo CAMS atmospheric model · 90% uncertainty band'
+              : `XGBoost autoregressive rollout · ${days_trained}d (${training_samples} samples)`}
+          </p>
         </div>
-        <span className="text-[11px] font-mono opacity-80 whitespace-nowrap">
-          24h avg: {forecast_average.toFixed(1)} µg/m³
+
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-md bg-zinc-950 text-zinc-300 border border-zinc-800 self-start sm:self-auto">
+          <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
+          {data.data_source === 'live_open_meteo' ? 'Numerical CAMS' : 'Conformal XGBoost'}
         </span>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-slate-800 border border-slate-700/80 text-cyan-400">
-              <Activity className="w-4 h-4" />
-            </div>
-            <h2 className="text-base sm:text-lg font-bold text-white">24-Hour ML PM2.5 Forecast</h2>
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-800">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-              {data.data_source === 'live_open_meteo' ? 'Open-Meteo Atmospheric Forecast' : 'XGBoost Model'}
-            </span>
-          </div>
-
-          {/* Sub-header explaining the curve and band */}
-          <p className="text-xs text-slate-400">
-            {isConformal
-              ? 'The solid line is the expected value. The shaded band is a 90% split-conformal prediction interval calibrated against chronological holdout residuals.'
-              : 'The solid line is the forecast. The shaded band shows estimated uncertainty bounds (conformal prediction interval).'}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 pt-0.5">
-            <span>
-              Trajectory: <span className={`font-semibold ${trajectoryColor}`}>{trajectoryText}</span> (Δ {(lastPred - firstPred).toFixed(1)} µg/m³)
-            </span>
-            <span className="text-slate-400">•</span>
-            <span>
-              {data.data_source === 'live_open_meteo'
-                ? 'Open-Meteo Real Atmospheric Model'
-                : `Trained on ${days_trained} days (${training_samples} hourly observations)`}
-            </span>
-            {isConformal && data.calibration_samples && (
-              <>
-                <span className="text-slate-400">•</span>
-                <span className="text-slate-300 font-medium">
-                  {data.calibration_samples} Calib Windows (90% Nominal)
-                </span>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Forecast Metric Cards matching Confidence Band */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80 text-center">
-        <div>
-          <span className="text-[11px] text-slate-400 block font-medium">Current PM2.5</span>
-          <span className="text-sm sm:text-base font-bold text-slate-200 flex items-center justify-center gap-1">
-            {current_pm25} <Ugm3Unit iconSize="w-2.5 h-2.5" />
-          </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">Measured</span>
-        </div>
-        <div>
-          <span className="text-[11px] text-slate-400 block font-medium">24h Forecast Avg</span>
-          <span className="text-sm sm:text-base font-bold text-cyan-400 flex items-center justify-center gap-1">
-            {forecast_average} <Ugm3Unit iconSize="w-2.5 h-2.5" />
-          </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">Expected mean</span>
-        </div>
-        <div>
-          <span className="text-[11px] text-slate-400 block font-medium">
-            {isConformal ? 'Lower Bound (90% PI)' : 'Lower Estimate'}
-          </span>
-          <span className="text-sm sm:text-base font-bold text-emerald-400 flex items-center justify-center gap-1">
-            {p10Min} <Ugm3Unit iconSize="w-2.5 h-2.5" />
-          </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
-            {isConformal ? 'Conformal (90%)' : 'Heuristic range'}
+      {/* Inline KPI Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-2 border-y border-zinc-800/80 py-2.5 sm:divide-x sm:divide-zinc-800/80">
+        <div className="sm:pr-3">
+          <span className="text-[11px] text-zinc-500 block">Current PM2.5</span>
+          <span className="text-sm font-semibold text-zinc-100 font-mono tabular-nums">
+            {current_pm25} <span className="text-[10px] text-zinc-500 font-normal">µg/m³</span>
           </span>
         </div>
-        <div>
-          <span className="text-[11px] text-slate-400 block font-medium">
-            {isConformal ? 'Upper Bound (90% PI)' : 'Upper Estimate'}
+        <div className="sm:px-3">
+          <span className="text-[11px] text-zinc-500 block">24h Mean</span>
+          <span className="text-sm font-semibold text-teal-400 font-mono tabular-nums">
+            {forecast_average} <span className="text-[10px] text-zinc-500 font-normal">µg/m³</span>
           </span>
-          <span className="text-sm sm:text-base font-bold text-rose-400 flex items-center justify-center gap-1">
-            {p90Max} <Ugm3Unit iconSize="w-2.5 h-2.5" />
+        </div>
+        <div className="sm:px-3">
+          <span className="text-[11px] text-zinc-500 block">90% Interval</span>
+          <span className="text-sm font-semibold text-zinc-100 font-mono tabular-nums">
+            {p10Min}–{p90Max}
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
-            {isConformal ? 'Conformal (90%)' : 'Heuristic range'}
+        </div>
+        <div className="sm:pl-3">
+          <span className="text-[11px] text-zinc-500 block">24h Trajectory</span>
+          <span className={`text-sm font-semibold font-mono tabular-nums ${trajectoryColor}`}>
+            {trajectoryText} ({lastPred - firstPred >= 0 ? '+' : ''}{(lastPred - firstPred).toFixed(1)})
           </span>
         </div>
       </div>
 
-      {/* Recharts Composed Forecast Chart with Confidence Band */}
-      <div className="h-[280px] w-full pt-2">
+      {/* Recharts Canvas */}
+      <div className="h-[250px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 20, right: 130, left: 10, bottom: 10 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+          <ComposedChart data={chartData} margin={{ top: 14, right: 92, left: -10, bottom: 4 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
             <XAxis
               dataKey="display_time"
-              stroke="#64748b"
-              tick={{ fontSize: 11, fill: '#64748b' }}
+              stroke="#52525b"
+              tick={{ fontSize: 11, fill: '#71717a' }}
+              tickLine={false}
               tickFormatter={formatAxisTick}
               interval={3}
-              padding={{ left: 10, right: 10 }}
+              padding={{ left: 8, right: 8 }}
             />
             <YAxis
-              stroke="#64748b"
-              tick={{ fontSize: 11, fill: '#64748b' }}
+              stroke="#52525b"
+              tick={{ fontSize: 11, fill: '#71717a' }}
+              tickLine={false}
+              axisLine={false}
               domain={[0, roundedMax]}
               ticks={yTicks}
             />
             <Tooltip content={<CustomTooltip />} />
 
-            {/* Safe Limit Reference Line (y=15): Bold, Solid green line (strokeWidth 2.5) */}
             <ReferenceLine
               y={15}
               stroke="#10b981"
-              strokeWidth={2.5}
-              label={twoLineLabel('Safe: 15', 'WHO 24h Guideline', '#10b981')}
+              strokeOpacity={0.7}
+              strokeWidth={1.5}
+              label={rightEdgeLabel('Safe 15', 'WHO 24h', '#10b981')}
             />
-
-            {/* Caution Limit Reference Line (y=35.5): Bold, Solid orange line (strokeWidth 2.5) */}
             <ReferenceLine
               y={35.5}
               stroke="#f59e0b"
-              strokeWidth={2.5}
-              label={twoLineLabel('Caution: 35.5', 'US EPA USG (24h)', '#f59e0b')}
+              strokeOpacity={0.7}
+              strokeWidth={1.5}
+              label={rightEdgeLabel('Caution 35.5', 'EPA USG', '#f59e0b')}
             />
-
-            {/* Vertical "Now" Reference Line: Subtle slate dashed line */}
             <ReferenceLine
               x="Now"
-              stroke="#64748b"
+              stroke="#71717a"
               strokeWidth={1}
-              strokeOpacity={0.6}
               strokeDasharray="3 3"
-              label={{ value: 'Now', fill: '#94a3b8', fontSize: 11, position: 'insideTopLeft' }}
+              label={{ value: 'Now', fill: '#a1a1aa', fontSize: 10, position: 'insideTopLeft' }}
             />
 
-            {/* Confidence Band: ONLY shaded between lower_bound and upper_bound (calm atmospheric slate-sky) */}
+            {/* Calm Neutral/Teal Confidence Band */}
             <Area
               type="monotone"
               dataKey="confidence_range"
-              fill="#0284c7"
+              fill="#14b8a6"
               fillOpacity={0.08}
               stroke="none"
             />
-
-            {/* Subtle Dashed Bound Edges for Confidence Range */}
             <Line
               type="monotone"
               dataKey="upper_bound"
-              stroke="#0284c7"
+              stroke="#14b8a6"
               strokeWidth={1}
-              strokeOpacity={0.4}
+              strokeOpacity={0.35}
               strokeDasharray="3 3"
               dot={false}
               activeDot={false}
@@ -440,39 +342,45 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
             <Line
               type="monotone"
               dataKey="lower_bound"
-              stroke="#0284c7"
+              stroke="#14b8a6"
               strokeWidth={1}
-              strokeOpacity={0.4}
+              strokeOpacity={0.35}
               strokeDasharray="3 3"
               dot={false}
               activeDot={false}
             />
 
-            {/* Forecast Line: Crisp, high-contrast cyan with clean dots */}
+            {/* Main Forecast Line */}
             <Line
               type="monotone"
               dataKey="predicted_pm25"
-              stroke="#06b6d4"
-              strokeWidth={2.5}
-              dot={{ r: 3.5, fill: '#06b6d4', stroke: '#0f172a', strokeWidth: 1.5 }}
-              activeDot={{ r: 5, fill: '#06b6d4', stroke: '#ffffff', strokeWidth: 2 }}
+              stroke="#2dd4bf"
+              strokeWidth={2}
+              dot={{ r: 3, fill: '#2dd4bf', stroke: '#09090b', strokeWidth: 1.5 }}
+              activeDot={{ r: 5, fill: '#2dd4bf', stroke: '#ffffff', strokeWidth: 2 }}
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Legend below the chart consistent with Trend Chart */}
-      <div className="flex items-center justify-center gap-4 sm:gap-6 text-xs text-slate-400 pt-2 flex-wrap">
-        <span><span style={{ color: '#10b981', fontWeight: 600 }}>—</span> Safe: 15 µg/m³ (WHO)</span>
-        <span><span style={{ color: '#f59e0b', fontWeight: 600 }}>—</span> Caution: 35.5 µg/m³ (US EPA)</span>
-        <span><span style={{ color: '#06b6d4', fontWeight: 600 }}>━━</span> Predicted PM2.5</span>
-        <span><span style={{ color: '#0284c7', fontWeight: 600 }}>░</span> {isConformal ? '90% Conformal Range' : 'Estimate Range'}</span>
-      </div>
-
-      <div className="text-[11px] text-slate-400 text-center pt-1">
-        {isConformal
-          ? 'Predictions generated autoregressively using XGBoost. Uncertainty bands calibrated via Split Conformal Prediction against multi-step holdout residuals.'
-          : 'Predictions generated autoregressively using XGBoost with engineered lag and cyclical features.'}
+      {/* Minimalist Legend */}
+      <div className="flex items-center justify-center gap-5 text-[11px] text-zinc-500 pt-1 flex-wrap">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-3 h-0.5 bg-teal-400 rounded" />
+          Predicted PM2.5
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-3 h-2 rounded-sm bg-teal-500/20 border border-teal-500/40" />
+          {isConformal ? '90% Conformal Band' : 'Estimate Range'}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-0.5 bg-emerald-500/80" />
+          WHO Safe (15)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-0.5 bg-amber-500/80" />
+          EPA Caution (35.5)
+        </span>
       </div>
     </div>
   );
