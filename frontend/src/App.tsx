@@ -236,7 +236,7 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2.5 flex-1 justify-end">
-            <SearchBar onSelect={handleSelect} />
+            <SearchBar onSelect={handleSelect} biasLat={lat} biasLon={lon} />
             {lastUpdated && (
               <span className="hidden lg:inline-block text-[11px] text-zinc-500 font-mono tabular-nums whitespace-nowrap pl-1">
                 {lastUpdated}
