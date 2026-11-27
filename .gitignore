@@ -1,11 +1,30 @@
+# Dependencies
 backend/venv/
 frontend/node_modules/
+
+# Python cache & build artifacts
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Environment Variables & Secrets (never commit real credentials)
 .env
+.env.*
+*.env
+*.env.*
+!.env.example
+!frontend/.env.example
+!backend/.env.example
+
+# IDE & OS files
 .vscode/
+.idea/
 .DS_Store
+Thumbs.db
+
+# Documentation build outputs
 *.html
 *.pdf
 *.pptx
-

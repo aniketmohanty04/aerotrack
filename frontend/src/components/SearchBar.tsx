@@ -16,6 +16,28 @@ interface SearchBarProps {
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
+/**
+ * Sanitizes user search input against XSS, HTML injection, control characters, and protocol injection.
+ * Truncates queries to max 100 characters to prevent buffer and Denial of Service abuses.
+ */
+export function sanitizeSearchInput(input: string): string {
+  if (!input) return '';
+  return input
+    .slice(0, 100)
+    // Strip entire script / style blocks including inner content
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+    // Strip remaining HTML tags
+    .replace(/<[^>]*>/g, '')
+    // Strip control / non-printable characters
+    .replace(/[\x00-\x1F\x7F-\x9F]/g, '')
+    // Strip script pseudo-protocols & inline event handlers
+    .replace(/(javascript|data|vbscript):/gi, '')
+    .replace(/on\w+\s*=/gi, '')
+    // Normalize excessive spaces
+    .replace(/\s+/g, ' ');
+}
+
 export const SearchBar: React.FC<SearchBarProps> = ({ onSelect }) => {
   const [query, setQuery] = useState<string>('');
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -32,7 +54,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect }) => {
       clearTimeout(debounceTimerRef.current);
     }
 
-    const trimmed = query.trim();
+    const trimmed = sanitizeSearchInput(query).trim();
     if (trimmed.length < 2) {
       setResults([]);
       setIsLoading(false);
@@ -46,7 +68,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect }) => {
     debounceTimerRef.current = setTimeout(async () => {
       try {
         setSearchError(null);
-        const url = `${API_BASE}/api/search?q=${encodeURIComponent(trimmed)}`;
+        const cleanQuery = encodeURIComponent(trimmed);
+        const url = `${API_BASE}/api/search?q=${cleanQuery}`;
         const res = await axios.get<SearchResult[]>(url, { timeout: 6000 });
         const searchResults = res.data || [];
         setResults(searchResults);
@@ -54,7 +77,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect }) => {
       } catch (err: any) {
         // Fall back to direct Open-Meteo geocoding API if backend is unavailable
         try {
-          const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=5&language=en&format=json`;
+          const cleanQuery = encodeURIComponent(trimmed);
+          const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${cleanQuery}&count=5&language=en&format=json`;
           const geoRes = await axios.get(geoUrl, { timeout: 4000 });
           const geoData = geoRes.data?.results || [];
           const mapped: SearchResult[] = geoData.map((item: any) => {
@@ -134,8 +158,12 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect }) => {
         <input
           type="text"
           value={query}
+          maxLength={100}
+          autoComplete="off"
+          spellCheck="false"
           onChange={(e) => {
-            setQuery(e.target.value);
+            const clean = sanitizeSearchInput(e.target.value);
+            setQuery(clean);
             setIsOpen(true);
           }}
           onFocus={() => {

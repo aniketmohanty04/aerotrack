@@ -391,17 +391,100 @@ def test_air_quality_caps_at_500(monkeypatch):
     assert data["aqi_info"]["category"] == "Hazardous"
 
 
-def test_admin_clear_cache_endpoint():
-    """Verify GET /api/admin/clear-cache clears cache and returns status."""
+def test_admin_clear_cache_requires_authentication():
+    """Verify admin endpoint rejects requests without credentials with 401."""
     from backend import main
 
     main.SHARED_AIR_CACHE[(28.6139, 77.2090)] = {"timestamp": 123.0, "data": {}}
     assert len(main.SHARED_AIR_CACHE) > 0
 
     res = client.get("/api/admin/clear-cache")
+    assert res.status_code == 401
+    assert "Admin authentication required" in res.json()["detail"]
+    assert len(main.SHARED_AIR_CACHE) > 0
+
+
+def test_admin_clear_cache_rejects_invalid_credentials():
+    """Verify admin endpoint rejects invalid credentials with 401."""
+    res = client.get(
+        "/api/admin/clear-cache",
+        headers={"X-Admin-Key": "completely_wrong_key"}
+    )
+    assert res.status_code == 401
+    assert "Invalid admin credentials" in res.json()["detail"]
+
+
+def test_admin_clear_cache_success_with_header():
+    """Verify admin endpoint succeeds and clears cache when valid X-Admin-Key is supplied."""
+    from backend import main
+
+    main.SHARED_AIR_CACHE[(28.6139, 77.2090)] = {"timestamp": 123.0, "data": {}}
+    assert len(main.SHARED_AIR_CACHE) > 0
+
+    res = client.get(
+        "/api/admin/clear-cache",
+        headers={"X-Admin-Key": main.ADMIN_API_KEY}
+    )
     assert res.status_code == 200
     assert res.json() == {"status": "cleared", "shared_cache_size": 0}
     assert len(main.SHARED_AIR_CACHE) == 0
+
+
+def test_admin_clear_cache_success_with_bearer_token():
+    """Verify admin endpoint succeeds with Authorization: Bearer <key>."""
+    from backend import main
+
+    main.SHARED_AIR_CACHE[(28.6139, 77.2090)] = {"timestamp": 123.0, "data": {}}
+    assert len(main.SHARED_AIR_CACHE) > 0
+
+    res = client.post(
+        "/api/admin/clear-cache",
+        headers={"Authorization": f"Bearer {main.ADMIN_API_KEY}"}
+    )
+    assert res.status_code == 200
+    assert res.json() == {"status": "cleared", "shared_cache_size": 0}
+    assert len(main.SHARED_AIR_CACHE) == 0
+
+
+def test_admin_route_hidden_from_openapi_docs():
+    """Verify admin endpoints are hidden from public Swagger / OpenAPI schema."""
+    from backend.main import app
+
+    openapi_schema = app.openapi()
+    paths = openapi_schema.get("paths", {})
+    assert "/api/admin/clear-cache" not in paths
+
+
+def test_search_input_sanitization():
+    """Verify input sanitization strips HTML tags, script injection, and control characters."""
+    from backend.main import sanitize_search_query
+
+    # Script injection stripped
+    dirty = "<script>alert('xss')</script>New Delhi"
+    clean = sanitize_search_query(dirty)
+    assert "<script>" not in clean
+    assert clean == "New Delhi"
+
+    # HTML tags stripped
+    dirty_html = "<b>Paris</b>, <img src=x onerror=alert(1)>France"
+    assert sanitize_search_query(dirty_html) == "Paris, France"
+
+    # Control characters stripped
+    dirty_ctrl = "London\x00\x08\x1f"
+    assert sanitize_search_query(dirty_ctrl) == "London"
+
+    # Max length truncation
+    long_str = "A" * 200
+    assert len(sanitize_search_query(long_str, max_length=100)) == 100
+
+
+def test_coordinate_validation_rejects_nan_and_inf():
+    """Verify validate_coords rejects NaN and Infinity with 400 Bad Request."""
+    res_nan = client.get("/api/air-quality/nan/77.2")
+    assert res_nan.status_code in (400, 422)
+
+    res_inf = client.get("/api/air-quality/28.6/inf")
+    assert res_inf.status_code in (400, 422)
 
 
 

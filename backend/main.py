@@ -2,11 +2,14 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 import logging
 import math
+import os
 import re
+import secrets
 import time
-from typing import Dict, Any, List, Optional
-from fastapi import FastAPI, HTTPException, Query
+from typing import Dict, Any, List, Optional, Tuple
+from fastapi import FastAPI, HTTPException, Query, Security, Depends, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import APIKeyHeader, HTTPBearer, HTTPAuthorizationCredentials
 import httpx
 import numpy as np
 
@@ -28,11 +31,70 @@ except ImportError:
         InsufficientDataError,
         ModelTrainingError
     )
-import os
 from fastapi.responses import JSONResponse
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("airquality-backend")
+
+# Admin Security & Authentication
+# Key can be passed via X-Admin-Key header or Authorization: Bearer <key>
+ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "").strip()
+if not ADMIN_API_KEY:
+    # If not configured in environment, generate a secure random 32-byte key
+    # so admin endpoints are NEVER left wide open to unauthenticated public access.
+    ADMIN_API_KEY = os.getenv("AEROTRACK_TEST_ADMIN_KEY", secrets.token_urlsafe(32))
+    logger.info("ADMIN_API_KEY not set in environment. Initialized with secure runtime admin key.")
+
+api_key_header = APIKeyHeader(name="X-Admin-Key", auto_error=False)
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+async def verify_admin_auth(
+    header_key: Optional[str] = Security(api_key_header),
+    bearer: Optional[HTTPAuthorizationCredentials] = Security(bearer_scheme),
+) -> str:
+    """
+    Verifies admin authentication using constant-time string comparison (mitigating timing attacks).
+    Accepts credentials via either 'X-Admin-Key' header or 'Authorization: Bearer <key>'.
+    """
+    token = header_key or (bearer.credentials if bearer else None)
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Admin authentication required. Provide 'X-Admin-Key' header or 'Authorization: Bearer <key>'.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    if not secrets.compare_digest(token.strip(), ADMIN_API_KEY.strip()):
+        logger.warning("Rejected unauthorized admin endpoint request with invalid credentials.")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid admin credentials.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return token
+
+
+def sanitize_search_query(q: Optional[str], max_length: int = 100) -> str:
+    """
+    Sanitizes user search queries against XSS, script injection, control characters,
+    and oversized payloads while preserving legitimate place names (multilingual/accents).
+    """
+    if not q:
+        return ""
+    # 1. Truncate to safe length limit
+    s = str(q)[:max_length]
+    # 2. Strip null bytes, control characters, and non-printable characters
+    s = re.sub(r'[\x00-\x1f\x7f-\x9f]', '', s)
+    # 3. Strip entire script / style blocks including inner content
+    s = re.sub(r'(?is)<script\b.*?</script>', '', s)
+    s = re.sub(r'(?is)<style\b.*?</style>', '', s)
+    # 4. Strip remaining HTML / XML tags (<...>) to prevent stored/reflected XSS
+    s = re.sub(r'<[^>]*>', '', s)
+    # 5. Strip JavaScript / pseudo-protocol injection patterns
+    s = re.sub(r'(?i)(javascript:|data:|vbscript:|on\w+\s*=)', '', s)
+    # 6. Collapse excessive whitespace
+    s = re.sub(r'\s+', ' ', s).strip()
+    return s
 
 app = FastAPI(
     title="Air Quality Tracking & ML Forecast API",
@@ -101,15 +163,24 @@ def health_check():
 
 
 def validate_coords(lat: float, lon: float) -> tuple[float, float]:
-    if not (-90 <= lat <= 90):
+    try:
+        lat = float(lat)
+        lon = float(lon)
+    except (ValueError, TypeError):
         raise HTTPException(
             status_code=400,
-            detail=f"Invalid latitude {lat}. Must be between -90 and 90."
+            detail="Latitude and longitude must be valid numeric values."
         )
-    if not (-180 <= lon <= 180):
+
+    if math.isnan(lat) or math.isinf(lat) or not (-90 <= lat <= 90):
         raise HTTPException(
             status_code=400,
-            detail=f"Invalid longitude {lon}. Must be between -180 and 180."
+            detail=f"Invalid latitude {lat}. Must be a finite number between -90 and 90."
+        )
+    if math.isnan(lon) or math.isinf(lon) or not (-180 <= lon <= 180):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid longitude {lon}. Must be a finite number between -180 and 180."
         )
     return lat, lon
 
@@ -296,10 +367,13 @@ def calculate_highest_aqi_of_day(data: Dict[str, Any]) -> tuple[Optional[int], O
 
 
 @app.get("/api/location/search")
-async def search_location(query: str = Query(..., min_length=2)):
-    """Search coordinates by city name using Open-Meteo Geocoding API."""
+async def search_location(query: str = Query(..., min_length=1, max_length=100)):
+    """Search coordinates by city name using Open-Meteo Geocoding API with input sanitization."""
+    clean_query = sanitize_search_query(query)
+    if len(clean_query) < 2:
+        return {"results": []}
     url = "https://geocoding-api.open-meteo.com/v1/search"
-    params = {"name": query, "count": 6, "language": "en", "format": "json"}
+    params = {"name": clean_query, "count": 6, "language": "en", "format": "json"}
     try:
         async with httpx.AsyncClient(timeout=8.0) as client:
             resp = await client.get(url, params=params)
@@ -477,8 +551,9 @@ async def get_shared_open_meteo_data(lat: float, lon: float) -> Dict[str, Any]:
         IN_FLIGHT_AIR_REQUESTS.pop(cache_key, None)
 
 
-@app.get("/api/admin/clear-cache")
-async def clear_cache():
+@app.get("/api/admin/clear-cache", include_in_schema=False)
+@app.post("/api/admin/clear-cache", include_in_schema=False)
+async def clear_cache(admin_token: str = Depends(verify_admin_auth)):
     SHARED_AIR_CACHE.clear()
     # Also clear the model cache from ml_model
     try:
@@ -825,8 +900,9 @@ CACHE_TTL_SEARCH_SECONDS = 600  # 10 minutes for place search queries
 nominatim_lock: Optional[asyncio.Lock] = None
 last_nominatim_call = 0.0
 
+CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "aniketmohanty04@gmail.com").strip()
 NOMINATIM_HEADERS = {
-    "User-Agent": "AeroTrack/1.0 (https://github.com/aniketmohanty04/aerotrack; contact: aniketmohanty04@gmail.com)",
+    "User-Agent": f"AeroTrack/1.0 (https://github.com/aniketmohanty04/aerotrack; contact: {CONTACT_EMAIL})",
     "Accept-Language": "en"
 }
 
@@ -993,14 +1069,14 @@ async def get_reverse_geocode(lat: float, lon: float):
 
 
 @app.get("/api/search")
-async def search_places(q: str = Query(..., min_length=1)):
+async def search_places(q: str = Query(..., min_length=1, max_length=100)):
     """
-    Search places by name using OpenStreetMap Nominatim.
+    Search places by name using OpenStreetMap Nominatim with input sanitization.
     Preserves SearchResult schema expected by frontend/src/components/SearchBar.tsx.
     Distinguishes legitimate empty results from upstream timeouts, rate limits, and server errors.
     """
-    query = q.strip()
-    if not query:
+    query = sanitize_search_query(q)
+    if not query or len(query) < 1:
         return []
 
     cache_key = query.lower()
