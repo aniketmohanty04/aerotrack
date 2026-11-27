@@ -223,17 +223,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
   const dataLineColor = metric === 'pm2_5' ? '#22d3ee' : '#f59e0b';
 
   return (
-    <div
-      className="space-y-4"
-      style={{
-        background: 'rgba(255, 255, 255, 0.02)',
-        border: '1px solid rgba(255, 255, 255, 0.06)',
-        borderRadius: 12,
-        padding: 20,
-        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.2)',
-        backdropFilter: 'blur(8px)',
-      }}
-    >
+    <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-xl backdrop-blur-xl space-y-4">
       {/* Dynamic Plain-English Summary Line */}
       <div className={`px-3.5 py-2 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 ${trendSummaryStyle}`}>
         <div className="flex items-center gap-2">
@@ -248,8 +238,10 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-cyan-400">
-            <TrendingUp className="w-5 h-5" />
-            <h2 className="text-lg font-bold text-white">7-Day Air Quality Trends</h2>
+            <div className="p-1.5 rounded-lg bg-slate-800 border border-slate-700/80 text-cyan-400">
+              <TrendingUp className="w-4 h-4" />
+            </div>
+            <h2 className="text-base sm:text-lg font-bold text-white">7-Day Air Quality Trends</h2>
           </div>
           <p className="text-xs text-slate-400 flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5" />
@@ -265,13 +257,13 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
               onClick={() => setMetric('pm2_5')}
               className={`px-3 py-1.5 rounded-lg transition-all text-left ${
                 metric === 'pm2_5'
-                  ? 'bg-cyan-500 text-white shadow-sm'
+                  ? 'bg-slate-800 text-cyan-300 border border-slate-700 shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
               <div className="font-bold text-xs flex items-center gap-1.5">
                 <span>Fine Dust PM2.5</span>
-                <span className={`text-[10px] ${metric === 'pm2_5' ? 'text-cyan-100' : 'text-slate-400'}`}>
+                <span className={`text-[10px] ${metric === 'pm2_5' ? 'text-cyan-200' : 'text-slate-400'}`}>
                   <Ugm3Unit iconSize="w-2.5 h-2.5" />
                 </span>
               </div>
@@ -282,12 +274,12 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
               onClick={() => setMetric('us_aqi')}
               className={`px-3 py-1.5 rounded-lg transition-all text-left ${
                 metric === 'us_aqi'
-                  ? 'bg-cyan-500 text-white shadow-sm'
+                  ? 'bg-slate-800 text-amber-300 border border-slate-700 shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
               <div className="font-bold text-xs">US AQI</div>
-              <div className={`text-[10px] ${metric === 'us_aqi' ? 'text-cyan-100' : 'text-slate-400'}`}>
+              <div className={`text-[10px] ${metric === 'us_aqi' ? 'text-amber-200' : 'text-slate-400'}`}>
                 Air Quality Index
               </div>
             </button>
@@ -420,11 +412,11 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
       </div>
 
       {/* Legend below the chart distinguishing observed vs forecast */}
-      <div style={{ display: 'flex', gap: 20, fontSize: 11, color: '#94a3b8', marginTop: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+      <div className="flex items-center justify-center gap-4 sm:gap-6 text-xs text-slate-400 pt-2 flex-wrap">
         <span><span style={{ color: dataLineColor, fontWeight: 700 }}>—</span> {metric === 'pm2_5' ? 'Observed PM2.5 (Historical)' : 'Observed AQI (Historical)'}</span>
         <span><span style={{ color: '#c084fc', fontWeight: 700 }}>┅</span> Forecast (Upcoming Projection)</span>
-        <span><span style={{ color: '#10b981', fontWeight: 600 }}>—</span> Safe Limit: 15 µg/m³ (WHO 24h Guideline)</span>
-        <span><span style={{ color: '#f59e0b', fontWeight: 600 }}>—</span> Caution Limit: 35.5 µg/m³ (US EPA USG, 24h)</span>
+        <span><span style={{ color: '#10b981', fontWeight: 600 }}>—</span> Safe: 15 µg/m³ (WHO)</span>
+        <span><span style={{ color: '#f59e0b', fontWeight: 600 }}>—</span> Caution: 35.5 µg/m³ (US EPA)</span>
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 import { ForecastData } from '../types';
-import { Sparkles, Brain, Cpu, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Activity, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 interface ForecastChartProps {
   data?: ForecastData | null;
@@ -63,37 +63,21 @@ const twoLineLabel = (title: string, subtitle: string, color: string) => ({ view
 export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, error }) => {
   if (isLoading) {
     return (
-      <div
-        className="h-[470px] flex flex-col items-center justify-center text-center space-y-4"
-        style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderRadius: 12,
-          padding: 20,
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.2)',
-          backdropFilter: 'blur(8px)',
-        }}
-      >
-        <div className="relative">
-          <div className="w-16 h-16 rounded-2xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center animate-pulse">
-            <Brain className="w-8 h-8 text-purple-400 animate-pulse" />
-          </div>
-          <div className="absolute -top-1 -right-1">
-            <Sparkles className="w-5 h-5 text-amber-400 animate-spin" />
-          </div>
+      <div className="h-[470px] rounded-2xl border border-slate-800 bg-slate-900/50 flex flex-col items-center justify-center text-center p-6 space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-cyan-400">
+          <Activity className="w-6 h-6 animate-pulse" />
         </div>
         <div className="space-y-1.5 max-w-sm">
-          <h3 className="text-base font-bold text-white flex items-center justify-center gap-2">
-            <span>Analyzing atmospheric telemetry...</span>
-            <span className="inline-block w-2 h-2 rounded-full bg-purple-400 animate-ping"></span>
+          <h3 className="text-sm font-semibold text-white flex items-center justify-center gap-2">
+            <span>Computing Atmospheric Forecast</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
           </h3>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Fetching Open-Meteo atmospheric observation data and computing the 24-hour PM2.5 forecast with conformal confidence bands.
+            Evaluating Open-Meteo atmospheric telemetry and computing 24-hour PM2.5 projections with conformal uncertainty bounds.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-purple-300/80 bg-purple-950/50 border border-purple-800/60 px-3 py-1.5 rounded-full">
-          <Cpu className="w-3.5 h-3.5 text-purple-400" />
-          <span>Atmospheric Forecasting Model • Conformal Uncertainty Bands</span>
+        <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-950/80 border border-slate-800 px-3 py-1.5 rounded-full">
+          <span>Conformal Uncertainty Bounds • Numerical Model Evaluation</span>
         </div>
       </div>
     );
@@ -101,28 +85,18 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
 
   if (!data) {
     return (
-      <div
-        className="h-[470px] flex flex-col items-center justify-center text-center space-y-4 p-6"
-        style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderRadius: 12,
-          padding: 24,
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.2)',
-          backdropFilter: 'blur(8px)',
-        }}
-      >
-        <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
-          <AlertTriangle className="w-7 h-7 text-amber-400" />
+      <div className="h-[470px] rounded-2xl border border-slate-800 bg-slate-900/50 flex flex-col items-center justify-center text-center p-6 space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <AlertTriangle className="w-6 h-6" />
         </div>
-        <div className="space-y-2 max-w-md">
-          <h3 className="text-base font-bold text-white">
+        <div className="space-y-1.5 max-w-md">
+          <h3 className="text-sm font-semibold text-white">
             Forecast Unavailable
           </h3>
           <p className="text-xs text-slate-300 leading-relaxed">
             {error || "Historical air quality observations are unavailable or insufficient for this location."}
           </p>
-          <p className="text-[11px] text-slate-400 leading-relaxed">
+          <p className="text-[11px] text-slate-500 leading-relaxed">
             AeroTrack never silently fabricates PM2.5 readings. All data is verified against genuine Open-Meteo atmospheric telemetry.
           </p>
         </div>
@@ -206,10 +180,32 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
   let forecastSummaryStyle = 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
   let ForecastSummaryIcon = CheckCircle2;
 
+  // Format axis tick to short clean label e.g. "Now", "6 PM", "9 PM"
+  const formatAxisTick = (tickVal: string) => {
+    if (!tickVal || tickVal === 'Now') return 'Now';
+    if (tickVal.includes('T')) {
+      const timePart = tickVal.split('T')[1]?.split('+')[0]?.split('Z')[0];
+      const [hStr] = (timePart || '').split(':');
+      const h = parseInt(hStr, 10);
+      if (!isNaN(h)) {
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 || 12;
+        return `${h12} ${ampm}`;
+      }
+    }
+    const match = tickVal.match(/^(\d{1,2}):\d{2}\s*(AM|PM)$/i);
+    if (match) {
+      const h = parseInt(match[1], 10);
+      return `${h} ${match[2]}`;
+    }
+    return tickVal;
+  };
+
   const safeDisplayTime = (val?: string) => {
     if (!val || val === 'Now') return 'Now';
     if (val.includes('T')) {
-      const parts = val.split('T')[1]?.split(':');
+      const timePart = val.split('T')[1]?.split('+')[0]?.split('Z')[0];
+      const parts = (timePart || '').split(':');
       if (parts && parts.length >= 2) {
         const h = parseInt(parts[0], 10);
         const ampm = h >= 12 ? 'PM' : 'AM';
@@ -224,7 +220,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
   const nowPoint = {
     step: 0,
     time: data.current_time || new Date().toISOString(),
-    display_time: safeDisplayTime(data.current_display_time) || 'Now',
+    display_time: 'Now',
     display_date: 'Today',
     predicted_pm25: current_pm25,
     lower_bound: current_pm25,
@@ -253,8 +249,6 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
     ForecastSummaryIcon = AlertTriangle;
   }
 
-  const nowTime = nowPoint.display_time;
-
   const isConformal = data.interval_method === 'split_conformal_prediction';
 
   const CustomTooltip = ({ active, payload }: any) => {
@@ -282,17 +276,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
   };
 
   return (
-    <div
-      className="space-y-4"
-      style={{
-        background: 'rgba(255, 255, 255, 0.02)',
-        border: '1px solid rgba(255, 255, 255, 0.06)',
-        borderRadius: 12,
-        padding: 20,
-        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.2)',
-        backdropFilter: 'blur(8px)',
-      }}
-    >
+    <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-xl backdrop-blur-xl space-y-4">
       {/* Dynamic Plain-English Summary Line */}
       <div className={`px-3.5 py-2 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 ${forecastSummaryStyle}`}>
         <div className="flex items-center gap-2">
@@ -307,12 +291,12 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-purple-500/20 text-purple-400 border border-purple-500/30">
-              <Sparkles className="w-4 h-4" />
+            <div className="p-1.5 rounded-lg bg-slate-800 border border-slate-700/80 text-cyan-400">
+              <Activity className="w-4 h-4" />
             </div>
-            <h2 className="text-lg font-bold text-white">24-Hour ML PM2.5 Forecast</h2>
-            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/30">
-              <Brain className="w-3 h-3" />
+            <h2 className="text-base sm:text-lg font-bold text-white">24-Hour ML PM2.5 Forecast</h2>
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-800">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
               {data.data_source === 'live_open_meteo' ? 'Open-Meteo Atmospheric Forecast' : 'XGBoost Model'}
             </span>
           </div>
@@ -395,6 +379,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
               dataKey="display_time"
               stroke="#64748b"
               tick={{ fontSize: 11, fill: '#64748b' }}
+              tickFormatter={formatAxisTick}
               interval={3}
               padding={{ left: 10, right: 10 }}
             />
@@ -422,17 +407,15 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
               label={twoLineLabel('Caution: 35.5', 'US EPA USG (24h)', '#f59e0b')}
             />
 
-            {/* Vertical "Now" Reference Line: Subtle light gray dashed line with opacity 0.5 */}
-            {nowTime && (
-              <ReferenceLine
-                x={nowTime}
-                stroke="#94a3b8"
-                strokeWidth={1}
-                strokeOpacity={0.5}
-                strokeDasharray="3 3"
-                label={{ value: 'Now', fill: '#94a3b8', fontSize: 11, position: 'insideTopLeft' }}
-              />
-            )}
+            {/* Vertical "Now" Reference Line: Subtle slate dashed line */}
+            <ReferenceLine
+              x="Now"
+              stroke="#64748b"
+              strokeWidth={1}
+              strokeOpacity={0.6}
+              strokeDasharray="3 3"
+              label={{ value: 'Now', fill: '#94a3b8', fontSize: 11, position: 'insideTopLeft' }}
+            />
 
             {/* Confidence Band: ONLY shaded between lower_bound and upper_bound (0.15 opacity soft purple) */}
             <Area

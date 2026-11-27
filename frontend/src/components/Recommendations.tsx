@@ -272,16 +272,16 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-xl p-5 shadow-xl space-y-4">
+    <div className="rounded-2xl border border-slate-800 bg-slate-900/60 backdrop-blur-xl p-5 shadow-xl space-y-4">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+        <div className="flex items-center gap-2.5">
+          <div className="p-1.5 rounded-lg bg-slate-800 border border-slate-700/80 text-cyan-400">
             <HeartPulse className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white">Rule-Based Health Advisory</h2>
+            <h2 className="text-base sm:text-lg font-bold text-white">Health Advisory & Protective Measures</h2>
             <p className="text-xs text-slate-400">
-              Personalized recommendations for AQI level: <span className="font-semibold text-slate-200">{aqiInfo.category}</span>
+              Guidance for current air quality level: <span className="font-semibold text-slate-200">{aqiInfo.category}</span>
             </p>
           </div>
         </div>
@@ -298,17 +298,17 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
         {cards.map((card, idx) => (
           <div
             key={idx}
-            className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 flex flex-col justify-between space-y-3 hover:border-slate-700 transition-colors"
+            className="rounded-xl border border-slate-800/80 bg-slate-950/70 p-4 flex flex-col justify-between space-y-3 hover:border-slate-700/80 transition-colors shadow-sm"
           >
             <div className="flex items-start justify-between">
-              <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
                 {card.icon}
               </div>
               {getStatusBadge(card)}
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-white">{card.title}</h3>
+              <h3 className="text-sm font-semibold text-white">{card.title}</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
                 {card.advice}
               </p>

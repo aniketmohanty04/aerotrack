@@ -223,18 +223,21 @@ export const App: React.FC = () => {
       <header className="sticky top-0 z-50 backdrop-blur-xl bg-slate-950/80 border-b border-slate-800">
         <div className="max-w-[1700px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-gradient-to-tr from-cyan-600 to-teal-400 shadow-lg shadow-cyan-900/30">
-              <Wind className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-cyan-400 shadow-sm">
+              <Wind className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
-                AeroTrack
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 px-2 py-0.5 rounded-full">
-                  ML Forecasting
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-base sm:text-lg font-bold tracking-tight text-white">
+                  AeroTrack
+                </h1>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-800">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  Atmospheric Telemetry
                 </span>
-              </h1>
+              </div>
               <p className="text-[11px] text-slate-400 hidden sm:block">
-                Open-Meteo Environmental Intelligence & XGBoost 24-Hour Forecast
+                Open-Meteo Environmental Intelligence & XGBoost 24-Hour Forecasting
               </p>
             </div>
           </div>
@@ -298,14 +301,14 @@ export const App: React.FC = () => {
           </div>
         </section>
 
-        {/* Dismissible Red Error Banner above the Map */}
+        {/* Dismissible Alert Banner above the Map */}
         {error && (
-          <div className="error-banner bg-red-600 text-white p-4 rounded-xl mb-6 flex items-center justify-between shadow-lg">
-            <span className="font-medium text-sm">{error}</span>
+          <div className="bg-rose-950/40 border border-rose-500/30 text-rose-200 px-4 py-3 rounded-xl mb-6 flex items-center justify-between shadow-sm">
+            <span className="font-medium text-xs sm:text-sm">{error}</span>
             <button
               onClick={() => setError(null)}
-              className="text-white hover:text-red-200 text-2xl font-bold leading-none px-2 py-1 rounded transition-colors focus:outline-none"
-              aria-label="Dismiss error"
+              className="text-rose-300 hover:text-white text-lg font-semibold leading-none px-2 py-1 rounded transition-colors focus:outline-none"
+              aria-label="Dismiss alert"
             >
               ×
             </button>
@@ -356,7 +359,7 @@ export const App: React.FC = () => {
           </div>
         </section>
 
-        {/* Rule-Based Recommendations */}
+        {/* Health Advisory & Protective Measures */}
         {airQuality && !isAirQualityLoading && (
           <Recommendations
             aqiValue={airQuality.us_aqi}
@@ -395,9 +398,13 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950 py-6 mt-12 text-center text-xs text-slate-400 space-y-1">
-        <p>AeroTrack • Live Environmental Intelligence with Open-Meteo & XGBoost</p>
-        <p className="text-slate-400">FastAPI • Python • React • TypeScript • Recharts • Leaflet</p>
+      <footer className="border-t border-slate-800/80 bg-slate-950/90 py-6 mt-12 text-center text-xs text-slate-400 space-y-1">
+        <p className="font-medium text-slate-300">
+          AeroTrack • Environmental Intelligence & Atmospheric Forecasting Platform
+        </p>
+        <p className="text-slate-500">
+          Open-Meteo Atmospheric Observation Network • XGBoost Conformal Inference Engine
+        </p>
       </footer>
     </div>
   );
