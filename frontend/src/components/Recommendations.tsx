@@ -169,28 +169,28 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
           advice: 'Stay indoors. Avoid all outdoor physical activities and unnecessary trips.',
           category: 'outdoor',
           status: 'danger',
-          icon: <Wind className="w-5 h-5 text-purple-400" />,
+          icon: <Wind className="w-5 h-5 text-rose-400" />,
         },
         {
           title: 'Home Ventilation',
           advice: 'Seal windows and doors. Run purifiers continuously on medium/high speed.',
           category: 'ventilation',
           status: 'danger',
-          icon: <Home className="w-5 h-5 text-purple-400" />,
+          icon: <Home className="w-5 h-5 text-rose-400" />,
         },
         {
           title: 'Mask Usage',
           advice: 'N95 or KN95 respirators strongly recommended for all individuals going outside.',
           category: 'mask',
           status: 'danger',
-          icon: <Shield className="w-5 h-5 text-purple-400" />,
+          icon: <Shield className="w-5 h-5 text-rose-400" />,
         },
         {
           title: 'Sensitive Groups',
           advice: 'Everyone stay indoors. Emergency conditions for vulnerable populations; avoid all exposure.',
           category: 'sensitive',
           status: 'danger',
-          icon: <HeartPulse className="w-5 h-5 text-purple-400" />,
+          icon: <HeartPulse className="w-5 h-5 text-rose-400" />,
         },
       ];
     } else {

@@ -21,9 +21,9 @@ const getRatingBadge = (rating: PollutantDetail['rating']) => {
     case 'unhealthy':
       return { text: 'Unhealthy', dot: 'bg-red-400', badge: 'bg-red-500/10 text-red-300 border-red-500/30' };
     case 'very_unhealthy':
-      return { text: 'Very Unhealthy', dot: 'bg-purple-400', badge: 'bg-purple-500/10 text-purple-300 border-purple-500/30' };
+      return { text: 'Very Unhealthy', dot: 'bg-rose-500', badge: 'bg-rose-500/10 text-rose-300 border-rose-500/30' };
     case 'hazardous':
-      return { text: 'Hazardous', dot: 'bg-rose-500', badge: 'bg-rose-500/10 text-rose-200 border-rose-500/30' };
+      return { text: 'Hazardous', dot: 'bg-rose-800', badge: 'bg-rose-950/40 text-rose-200 border-rose-800/50' };
     default:
       return { text: 'Normal', dot: 'bg-slate-400', badge: 'bg-slate-800 text-slate-300 border-slate-700' };
   }

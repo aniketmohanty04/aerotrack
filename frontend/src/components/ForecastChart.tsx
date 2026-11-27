@@ -321,7 +321,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
             {isConformal && data.calibration_samples && (
               <>
                 <span className="text-slate-400">•</span>
-                <span className="text-purple-300">
+                <span className="text-slate-300 font-medium">
                   {data.calibration_samples} Calib Windows (90% Nominal)
                 </span>
               </>
@@ -341,7 +341,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
         </div>
         <div>
           <span className="text-[11px] text-slate-400 block font-medium">24h Forecast Avg</span>
-          <span className="text-sm sm:text-base font-bold text-purple-400 flex items-center justify-center gap-1">
+          <span className="text-sm sm:text-base font-bold text-cyan-400 flex items-center justify-center gap-1">
             {forecast_average} <Ugm3Unit iconSize="w-2.5 h-2.5" />
           </span>
           <span className="text-[10px] text-slate-400 block mt-0.5">Expected mean</span>
@@ -417,12 +417,12 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
               label={{ value: 'Now', fill: '#94a3b8', fontSize: 11, position: 'insideTopLeft' }}
             />
 
-            {/* Confidence Band: ONLY shaded between lower_bound and upper_bound (0.15 opacity soft purple) */}
+            {/* Confidence Band: ONLY shaded between lower_bound and upper_bound (calm atmospheric slate-sky) */}
             <Area
               type="monotone"
               dataKey="confidence_range"
-              fill="#a78bfa"
-              fillOpacity={0.15}
+              fill="#0284c7"
+              fillOpacity={0.08}
               stroke="none"
             />
 
@@ -430,8 +430,9 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
             <Line
               type="monotone"
               dataKey="upper_bound"
-              stroke="#a78bfa"
+              stroke="#0284c7"
               strokeWidth={1}
+              strokeOpacity={0.4}
               strokeDasharray="3 3"
               dot={false}
               activeDot={false}
@@ -439,43 +440,33 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
             <Line
               type="monotone"
               dataKey="lower_bound"
-              stroke="#a78bfa"
+              stroke="#0284c7"
               strokeWidth={1}
+              strokeOpacity={0.4}
               strokeDasharray="3 3"
               dot={false}
               activeDot={false}
             />
 
-            {/* Forecast Line Glow Effect: Background Line underneath with strokeWidth=6 and opacity=0.2 */}
+            {/* Forecast Line: Crisp, high-contrast cyan with clean dots */}
             <Line
               type="monotone"
               dataKey="predicted_pm25"
-              stroke="#22d3ee"
-              strokeWidth={6}
-              strokeOpacity={0.25}
-              dot={false}
-              activeDot={false}
-            />
-
-            {/* Forecast Line (The Star): Solid, high-contrast cyan with white-ring dots */}
-            <Line
-              type="monotone"
-              dataKey="predicted_pm25"
-              stroke="#22d3ee"
-              strokeWidth={3}
-              dot={{ r: 4, fill: '#22d3ee', stroke: '#ffffff', strokeWidth: 1.5 }}
-              activeDot={{ r: 6, fill: '#22d3ee', stroke: '#ffffff', strokeWidth: 2 }}
+              stroke="#06b6d4"
+              strokeWidth={2.5}
+              dot={{ r: 3.5, fill: '#06b6d4', stroke: '#0f172a', strokeWidth: 1.5 }}
+              activeDot={{ r: 5, fill: '#06b6d4', stroke: '#ffffff', strokeWidth: 2 }}
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
 
       {/* Legend below the chart consistent with Trend Chart */}
-      <div style={{ display: 'flex', gap: 24, fontSize: 11, color: '#94a3b8', marginTop: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-        <span><span style={{ color: '#10b981', fontWeight: 600 }}>—</span> Safe Limit: 15 µg/m³ (WHO 24h Guideline)</span>
-        <span><span style={{ color: '#f59e0b', fontWeight: 600 }}>—</span> Caution Limit: 35.5 µg/m³ (US EPA USG, 24h)</span>
-        <span><span style={{ color: '#22d3ee', fontWeight: 600 }}>━━</span> Predicted PM2.5 (ML Forecast)</span>
-        <span><span style={{ color: '#a78bfa', fontWeight: 600 }}>░</span> {isConformal ? '90% Conformal Interval' : 'Estimate Range'}</span>
+      <div className="flex items-center justify-center gap-4 sm:gap-6 text-xs text-slate-400 pt-2 flex-wrap">
+        <span><span style={{ color: '#10b981', fontWeight: 600 }}>—</span> Safe: 15 µg/m³ (WHO)</span>
+        <span><span style={{ color: '#f59e0b', fontWeight: 600 }}>—</span> Caution: 35.5 µg/m³ (US EPA)</span>
+        <span><span style={{ color: '#06b6d4', fontWeight: 600 }}>━━</span> Predicted PM2.5</span>
+        <span><span style={{ color: '#0284c7', fontWeight: 600 }}>░</span> {isConformal ? '90% Conformal Range' : 'Estimate Range'}</span>
       </div>
 
       <div className="text-[11px] text-slate-400 text-center pt-1">

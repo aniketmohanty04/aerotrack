@@ -194,15 +194,15 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
             <span className="font-semibold text-slate-300">{point.label || point.time.replace('T', ' ')}</span>
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
               isForecast
-                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
             }`}>
               {isForecast ? 'Forecast' : 'Observed'}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className={`w-2.5 h-2.5 rounded-full ${isForecast ? 'bg-purple-400' : 'bg-cyan-400'}`}></span>
+            <span className={`w-2 h-2 rounded-full ${isForecast ? 'bg-sky-400' : 'bg-cyan-400'}`}></span>
             <span className="text-slate-400">PM2.5:</span>
             <span className="font-bold text-white flex items-center gap-1">
               {point.pm2_5 != null ? point.pm2_5 : 'No data'} <Ugm3Unit iconSize="w-2.5 h-2.5" />
@@ -210,7 +210,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className={`w-2.5 h-2.5 rounded-full ${isForecast ? 'bg-purple-400' : 'bg-amber-400'}`}></span>
+            <span className={`w-2 h-2 rounded-full ${isForecast ? 'bg-sky-400' : 'bg-amber-400'}`}></span>
             <span className="text-slate-400">US AQI:</span>
             <span className="font-bold text-white">{point.us_aqi != null ? point.us_aqi : 'N/A'}</span>
           </div>
@@ -396,16 +396,16 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
               activeDot={{ r: 5, fill: dataLineColor, stroke: '#ffffff', strokeWidth: 2 }}
             />
 
-            {/* Future forecast projection line (Dashed Purple) */}
+            {/* Future forecast projection line (Dashed Sky/Cyan) */}
             <Line
               type="monotone"
               dataKey="forecast_val"
               name={metric === 'pm2_5' ? 'Forecast PM2.5' : 'Forecast AQI'}
-              stroke="#c084fc"
+              stroke="#38bdf8"
               strokeWidth={2}
               strokeDasharray="4 4"
               dot={false}
-              activeDot={{ r: 5, fill: '#c084fc', stroke: '#ffffff', strokeWidth: 2 }}
+              activeDot={{ r: 5, fill: '#38bdf8', stroke: '#ffffff', strokeWidth: 2 }}
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -414,7 +414,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
       {/* Legend below the chart distinguishing observed vs forecast */}
       <div className="flex items-center justify-center gap-4 sm:gap-6 text-xs text-slate-400 pt-2 flex-wrap">
         <span><span style={{ color: dataLineColor, fontWeight: 700 }}>—</span> {metric === 'pm2_5' ? 'Observed PM2.5 (Historical)' : 'Observed AQI (Historical)'}</span>
-        <span><span style={{ color: '#c084fc', fontWeight: 700 }}>┅</span> Forecast (Upcoming Projection)</span>
+        <span><span style={{ color: '#38bdf8', fontWeight: 700 }}>┅</span> Forecast (Upcoming Projection)</span>
         <span><span style={{ color: '#10b981', fontWeight: 600 }}>—</span> Safe: 15 µg/m³ (WHO)</span>
         <span><span style={{ color: '#f59e0b', fontWeight: 600 }}>—</span> Caution: 35.5 µg/m³ (US EPA)</span>
       </div>

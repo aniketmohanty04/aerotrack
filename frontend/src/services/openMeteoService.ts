@@ -79,7 +79,7 @@ export function getAqiCategory(usAqi: number | null): AQIInfo {
     return {
       category: 'Very Unhealthy',
       level: 'very_unhealthy',
-      color: '#8b5cf6',
+      color: '#e11d48',
       description: 'Health alert: The risk of health effects is increased for everyone.',
     };
   } else {

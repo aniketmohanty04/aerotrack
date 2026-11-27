@@ -222,7 +222,7 @@ def get_aqi_category(us_aqi: Optional[float]) -> Dict[str, str]:
         return {
             "category": "Very Unhealthy",
             "level": "very_unhealthy",
-            "color": "#8b5cf6",
+            "color": "#e11d48",
             "description": "Health alert: The risk of health effects is increased for everyone."
         }
     else:
