@@ -269,8 +269,8 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
         </div>
         <div className="sm:pl-3">
           <span className="text-[11px] text-zinc-500 block">24h Trajectory</span>
-          <span className={`text-sm font-semibold font-mono tabular-nums ${trajectoryColor}`}>
-            {trajectoryText} ({lastPred - firstPred >= 0 ? '+' : ''}{(lastPred - firstPred).toFixed(1)})
+          <span className={`text-sm font-semibold font-mono tabular-nums whitespace-nowrap ${trajectoryColor}`}>
+            {trajectoryText} <span className="text-xs font-normal opacity-80">({lastPred - firstPred >= 0 ? '+' : ''}{(lastPred - firstPred).toFixed(1)})</span>
           </span>
         </div>
       </div>

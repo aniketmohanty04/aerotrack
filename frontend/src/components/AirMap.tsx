@@ -109,8 +109,8 @@ export const AirMap: React.FC<AirMapProps> = ({
 
   return (
     <div className="relative w-full h-[360px] lg:h-full min-h-[360px] rounded-xl overflow-hidden border border-zinc-800/90 bg-[#09090b]">
-      {/* Subtle Top-Left Map Hint */}
-      <div className="absolute top-3 left-3 z-[400] flex items-center gap-1.5 bg-[#09090b]/85 backdrop-blur-md px-2.5 py-1.5 rounded-md border border-zinc-800 text-[11px] text-zinc-400 pointer-events-none">
+      {/* Subtle Top-Right Map Hint (keeps top-left zoom controls clear) */}
+      <div className="absolute top-3 right-3 z-[400] flex items-center gap-1.5 bg-[#09090b]/85 backdrop-blur-md px-2.5 py-1.5 rounded-md border border-zinc-800 text-[11px] text-zinc-400 pointer-events-none">
         <Crosshair className="w-3.5 h-3.5 text-zinc-400" />
         <span>Click map to sample any coordinates</span>
       </div>
@@ -139,8 +139,8 @@ export const AirMap: React.FC<AirMapProps> = ({
         className="w-full h-full"
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <MapClickHandler onSelect={onSelect} onLocationNameResolved={onLocationNameResolved} />
         <MapViewController lat={lat} lon={lon} />

@@ -47,6 +47,10 @@ html, body {
   font-family: 'Inter', sans-serif !important;
 }
 
+.leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(88%) contrast(94%) saturate(0.35);
+}
+
 .leaflet-control-attribution {
   background: rgba(9, 9, 11, 0.75) !important;
   color: #71717a !important;
