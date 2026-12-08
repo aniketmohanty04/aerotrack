@@ -107,7 +107,7 @@ export const AirMap: React.FC<AirMapProps> = ({
   const markerRef = useRef<L.Marker>(null);
 
   return (
-    <div className="relative w-full h-[380px] lg:h-full min-h-[380px] rounded-xl overflow-hidden border border-white/[0.08] bg-[#0f0f10] isolate z-10">
+    <div className="relative w-full h-[360px] lg:h-full min-h-[520px] overflow-hidden bg-[#0f0f10] isolate z-10">
       {/* Top-Right Coordinate Hint (keeps top-left zoom controls unobstructed) */}
       <div className="absolute top-3 right-3 z-20 flex items-center gap-2 bg-[#151619]/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/[0.08] text-xs text-[#b4b4bc] pointer-events-none">
         <Crosshair className="w-3.5 h-3.5 text-[#8e8e98]" strokeWidth={1.5} />

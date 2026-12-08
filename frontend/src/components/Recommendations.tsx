@@ -284,8 +284,8 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
   };
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#151619] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-5 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div className="bg-[#0b0c0e]">
+      <div className="px-5 sm:px-6 py-4 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-medium text-[#f4f4f5]">
             Health &amp; Exposure Guidance
@@ -295,7 +295,7 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
           </p>
         </div>
         <span
-          className="text-xs font-medium px-2.5 py-1 rounded-md border self-start sm:self-auto"
+          className="text-xs font-medium px-2.5 py-1 rounded border self-start sm:self-auto"
           style={{
             backgroundColor: `${aqiInfo.color}18`,
             color: aqiInfo.color,
@@ -306,11 +306,11 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-white/[0.08]">
         {cards.map((card, idx) => (
           <div
             key={idx}
-            className="rounded-lg border border-white/[0.08] bg-[#101114] p-4 flex flex-col justify-between space-y-3 hover:border-white/[0.15] transition-colors duration-150"
+            className="p-5 sm:p-6 flex flex-col justify-between space-y-3 hover:bg-white/[0.02] transition-colors duration-150"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">

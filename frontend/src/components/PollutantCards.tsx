@@ -181,131 +181,129 @@ export const PollutantCards: React.FC<PollutantCardsProps> = ({ data, trends, is
   ];
 
   return (
-    <div className="space-y-4 h-full flex flex-col justify-between">
-      {/* Flagship Station Readout Card */}
-      <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#151619] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-5">
+    <div className="h-full flex flex-col justify-between">
+      {/* Editorial Station Readout (Flush Panel — zero nested box chrome) */}
+      <div className="relative p-5 sm:p-6 space-y-5">
         <div
-          className="absolute top-0 left-0 bottom-0 w-1"
+          className="absolute top-0 left-0 bottom-0 w-[3px]"
           style={{ backgroundColor: aqi_info.color }}
         />
 
-        <div className="flex flex-col sm:flex-row sm:items-stretch justify-between gap-5 pl-2">
-          <div className="space-y-3 flex-1 min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="text-xs font-medium text-[#b4b4bc]">
-                US EPA Air Quality Index
+        <div className="space-y-3 pl-2">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="text-xs font-medium text-[#8e8e98]">
+              US EPA Air Quality Index
+            </span>
+            {(data.is_capped || data.us_aqi_capped) && (
+              <span className="text-xs font-medium px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                Capped at 500
               </span>
-              {(data.is_capped || data.us_aqi_capped) && (
-                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/30">
-                  Capped at 500
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-4 flex-wrap">
-              <span className="text-4xl sm:text-5xl font-semibold tracking-[-0.02em] text-[#f4f4f5] font-mono tabular-nums leading-none">
-                {us_aqi ?? 'N/A'}
-              </span>
-              <span
-                className="text-xs font-medium px-3 py-1 rounded-md border"
-                style={{
-                  backgroundColor: `${aqi_info.color}18`,
-                  color: aqi_info.color,
-                  borderColor: `${aqi_info.color}40`,
-                }}
-              >
-                {aqi_info.category}
-              </span>
-            </div>
-
-            <p className="text-xs sm:text-sm text-[#b4b4bc] max-w-lg leading-relaxed">
-              {aqi_info.description}
-            </p>
-
-            {/* Continuous 0-500 EPA Severity Spectrum Scale */}
-            <div className="pt-1 max-w-md space-y-1.5">
-              <div className="relative h-2 w-full rounded-full flex overflow-visible gap-0.5">
-                {EPA_BANDS.map((band, idx) => (
-                  <div
-                    key={band.max}
-                    style={{ flex: band.flex, backgroundColor: band.color, opacity: 0.78 }}
-                    className={`h-full ${idx === 0 ? 'rounded-l-full' : ''} ${
-                      idx === EPA_BANDS.length - 1 ? 'rounded-r-full' : ''
-                    }`}
-                  />
-                ))}
-                {us_aqi !== null && (
-                  <div
-                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#f4f4f5] border-2 border-[#0e0f11] shadow-[0_0_0_1px_rgba(255,255,255,0.4)] transition-[left] duration-300"
-                    style={{ left: `${markerPercent}%` }}
-                    title={`AQI ${us_aqi}`}
-                  />
-                )}
-              </div>
-              <div className="flex justify-between text-xs text-[#8e8e98] font-mono tabular-nums">
-                <span>0</span>
-                <span>50</span>
-                <span>100</span>
-                <span>150</span>
-                <span>200</span>
-                <span>300+</span>
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* Right Telemetry Specs Column */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-col justify-between gap-3 border-t sm:border-t-0 sm:border-l border-white/[0.08] pt-4 sm:pt-0 sm:pl-5 sm:min-w-[172px]">
-            <div>
-              <span className="text-xs text-[#8e8e98] block">Peak today</span>
-              {highestInfo ? (
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span
-                    className="text-lg font-medium font-mono tabular-nums"
-                    style={{ color: highestInfo.aqiInfo.color }}
-                  >
-                    {highestInfo.highestAqi}
-                  </span>
-                  <span className="text-xs text-[#8e8e98] font-mono tabular-nums">
-                    {highestInfo.formattedTime ? `at ${highestInfo.formattedTime}` : highestInfo.aqiInfo.category}
-                  </span>
-                </div>
-              ) : (
-                <span className="text-base font-mono text-[#8e8e98] mt-1 block">--</span>
+          <div className="flex items-baseline gap-4 flex-wrap">
+            <span className="text-5xl sm:text-6xl font-medium tracking-[-0.03em] text-[#f4f4f5] font-mono tabular-nums leading-none">
+              {us_aqi ?? 'N/A'}
+            </span>
+            <span
+              className="text-xs font-medium px-2.5 py-1 rounded border"
+              style={{
+                backgroundColor: `${aqi_info.color}18`,
+                color: aqi_info.color,
+                borderColor: `${aqi_info.color}40`,
+              }}
+            >
+              {aqi_info.category}
+            </span>
+          </div>
+
+          <p className="text-xs sm:text-sm text-[#b4b4bc] max-w-lg leading-relaxed">
+            {aqi_info.description}
+          </p>
+
+          {/* Continuous 0-500 EPA Severity Spectrum Scale */}
+          <div className="pt-2 space-y-1.5">
+            <div className="relative h-2 w-full rounded-full flex overflow-visible gap-0.5">
+              {EPA_BANDS.map((band, idx) => (
+                <div
+                  key={band.max}
+                  style={{ flex: band.flex, backgroundColor: band.color, opacity: 0.82 }}
+                  className={`h-full ${idx === 0 ? 'rounded-l-full' : ''} ${
+                    idx === EPA_BANDS.length - 1 ? 'rounded-r-full' : ''
+                  }`}
+                />
+              ))}
+              {us_aqi !== null && (
+                <div
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-[#f4f4f5] border-2 border-[#0b0c0e] shadow-[0_0_0_1px_rgba(255,255,255,0.45)] transition-[left] duration-300"
+                  style={{ left: `${markerPercent}%` }}
+                  title={`AQI ${us_aqi}`}
+                />
               )}
             </div>
+            <div className="flex justify-between text-xs text-[#8e8e98] font-mono tabular-nums">
+              <span>0</span>
+              <span>50</span>
+              <span>100</span>
+              <span>150</span>
+              <span>200</span>
+              <span>300+</span>
+            </div>
+          </div>
+        </div>
 
-            {dominantPollutant && (
-              <div className="sm:border-t sm:border-white/[0.06] sm:pt-3">
-                <span className="text-xs text-[#8e8e98] block">Primary driver</span>
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-sm font-medium text-[#f4f4f5]">{dominantPollutant.label}</span>
-                  <span className="text-xs text-[#8e8e98] font-mono tabular-nums">
-                    {dominantPollutant.ratio.toFixed(1)}× WHO
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {data.time && (
-              <div className="col-span-2 sm:col-span-1 border-t border-white/[0.06] pt-3">
-                <span className="text-xs text-[#8e8e98] block">Observed</span>
-                <span className="text-xs text-[#b4b4bc] font-mono tabular-nums mt-1 block">
-                  {new Date(data.time).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    month: 'short',
-                    day: 'numeric',
-                  })}
+        {/* Inline Hairline Telemetry Row */}
+        <div className="grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-4 pl-2 divide-x divide-white/[0.08]">
+          <div>
+            <span className="text-xs text-[#8e8e98] block">Peak today</span>
+            {highestInfo ? (
+              <div className="mt-1">
+                <span
+                  className="text-sm font-medium font-mono tabular-nums"
+                  style={{ color: highestInfo.aqiInfo.color }}
+                >
+                  {highestInfo.highestAqi}
+                </span>
+                <span className="text-xs text-[#8e8e98] font-mono tabular-nums ml-1.5 hidden sm:inline">
+                  {highestInfo.formattedTime ? `· ${highestInfo.formattedTime}` : ''}
                 </span>
               </div>
+            ) : (
+              <span className="text-sm font-mono text-[#8e8e98] mt-1 block">--</span>
             )}
+          </div>
+
+          <div className="pl-3">
+            <span className="text-xs text-[#8e8e98] block">Primary driver</span>
+            {dominantPollutant ? (
+              <div className="mt-1">
+                <span className="text-sm font-medium text-[#f4f4f5]">{dominantPollutant.label}</span>
+                <span className="text-xs text-[#8e8e98] font-mono tabular-nums ml-1.5 hidden sm:inline">
+                  {dominantPollutant.ratio.toFixed(1)}×
+                </span>
+              </div>
+            ) : (
+              <span className="text-sm font-mono text-[#8e8e98] mt-1 block">--</span>
+            )}
+          </div>
+
+          <div className="pl-3">
+            <span className="text-xs text-[#8e8e98] block">Observed</span>
+            <span className="text-xs text-[#b4b4bc] font-mono tabular-nums mt-1.5 block">
+              {data.time
+                ? new Date(data.time).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
+                : '--'}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* 6-Pollutant Analytical Matrix */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 flex-1">
-        {pollutantList.map(({ key, item }) => {
+      {/* Flush Hairline 6-Pollutant Matrix (No standalone rounded boxes) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 border-t border-white/[0.08] flex-1">
+        {pollutantList.map(({ key, item }, idx) => {
           const style = getRatingStyle(item.rating);
           const ref = WHO_GUIDELINES[key];
           const whoRatio =
@@ -314,10 +312,14 @@ export const PollutantCards: React.FC<PollutantCardsProps> = ({ data, trends, is
           return (
             <div
               key={key}
-              className="rounded-xl border border-white/[0.08] bg-[#151619] hover:bg-[#1a1c20] hover:border-white/[0.15] p-4 transition-colors duration-150 flex flex-col justify-between gap-3"
+              className={`p-4 sm:p-5 transition-colors duration-150 hover:bg-white/[0.025] flex flex-col justify-between gap-2.5 border-white/[0.06] ${
+                idx < 3 ? 'border-b' : ''
+              } ${idx < 4 ? 'sm:border-b' : ''} ${
+                idx % 2 === 0 ? 'border-r' : 'sm:border-r'
+              } ${idx % 3 === 2 ? 'sm:border-r-0' : ''}`}
             >
-              {/* Top Row: Pollutant Label + Info Tooltip + Semantic Status */}
-              <div className="flex items-center justify-between gap-2">
+              {/* Top Row */}
+              <div className="flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <h3 className="font-medium text-xs text-[#f4f4f5] truncate">{item.label}</h3>
                   <span
@@ -338,7 +340,7 @@ export const PollutantCards: React.FC<PollutantCardsProps> = ({ data, trends, is
                 </span>
               </div>
 
-              {/* Middle Row: Value & Unit */}
+              {/* Concentration Readout */}
               <div className="flex items-baseline gap-1.5">
                 <span className="text-2xl font-medium text-[#f4f4f5] font-mono tabular-nums tracking-tight leading-none">
                   {item.value !== null ? item.value : '--'}
@@ -348,8 +350,8 @@ export const PollutantCards: React.FC<PollutantCardsProps> = ({ data, trends, is
                 </span>
               </div>
 
-              {/* Bottom Row: Analytical WHO Guideline Comparison */}
-              <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2 text-xs font-mono tabular-nums">
+              {/* Analytical WHO Comparison */}
+              <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums pt-1">
                 <span className="text-[#8e8e98] truncate">{ref?.windowLabel || 'Standard'}</span>
                 <span className={whoRatio && Number(whoRatio) > 1 ? 'text-[#f4f4f5]' : 'text-[#8e8e98]'}>
                   {whoRatio ? `${whoRatio}×` : '--'}

@@ -175,7 +175,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
   };
 
   return (
-    <div className="h-full rounded-xl border border-white/[0.08] bg-[#151619] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-5 flex flex-col justify-between space-y-4">
+    <div className="h-full p-5 sm:p-6 flex flex-col justify-between space-y-5">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>

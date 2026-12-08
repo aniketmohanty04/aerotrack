@@ -216,36 +216,32 @@ export const App: React.FC = () => {
   const isAnyLoading = isAirQualityLoading || isTrendsLoading || isForecastLoading;
 
   return (
-    <div className="min-h-screen bg-[#0e0f11] text-[#f4f4f5] flex flex-col font-sans">
-      {/* Top Command Bar */}
-      <header className="sticky top-0 z-50 bg-[#0e0f11]/95 backdrop-blur-md border-b border-white/[0.08]">
-        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#0b0c0e] text-[#f4f4f5] flex flex-col font-sans">
+      {/* Flush Architectural Top Command Bar */}
+      <header className="sticky top-0 z-50 bg-[#0b0c0e]/95 backdrop-blur-md border-b border-white/[0.08]">
+        <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-[#151619] border border-white/[0.08] flex items-center justify-center text-[#2dd4bf] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-              <Wind className="w-4 h-4" strokeWidth={1.5} />
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-base font-medium tracking-tight text-[#f4f4f5]">
-                AeroTrack
-              </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#8e8e98] border-l border-white/[0.08] pl-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2dd4bf]" />
-                Live
-              </span>
-            </div>
+            <Wind className="w-4 h-4 text-[#2dd4bf]" strokeWidth={1.5} />
+            <span className="text-sm sm:text-base font-medium tracking-tight text-[#f4f4f5]">
+              AeroTrack
+            </span>
+            <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-[#8e8e98] border-l border-white/[0.08] pl-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#2dd4bf]" />
+              Live network
+            </span>
           </div>
 
           <div className="flex items-center gap-3 flex-1 justify-end min-w-0">
             <SearchBar onSelect={handleSelect} biasLat={lat} biasLon={lon} />
             {lastUpdated && (
               <span className="hidden lg:inline-block text-xs text-[#8e8e98] font-mono tabular-nums whitespace-nowrap">
-                {lastUpdated}
+                Sync {lastUpdated}
               </span>
             )}
             <button
               onClick={() => fetchAllData(lat, lon)}
               disabled={isAnyLoading}
-              className="p-2 rounded-lg bg-[#151619] border border-white/[0.08] hover:border-white/[0.16] hover:bg-[#1d1f24] text-[#b4b4bc] hover:text-[#f4f4f5] transition-[colors,transform] duration-150 active:scale-[0.98] disabled:opacity-50 flex-shrink-0"
+              className="p-2 rounded-md bg-transparent hover:bg-white/[0.05] text-[#b4b4bc] hover:text-[#f4f4f5] border border-white/[0.08] transition-[colors,transform] duration-150 active:scale-[0.98] disabled:opacity-50 flex-shrink-0"
               title="Refresh telemetry"
               aria-label="Refresh telemetry"
             >
@@ -258,12 +254,11 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {/* Location Context & Quick Station Switcher */}
-        <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1 className="text-xl sm:text-2xl font-medium tracking-[-0.015em] text-[#f4f4f5]">
+      {/* Flush Station Context & Borderless Underline Tab Bar */}
+      <div className="border-b border-white/[0.08] bg-[#0e0f12]">
+        <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-2 lg:gap-6">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
+            <h1 className="text-lg sm:text-xl font-medium tracking-[-0.015em] text-[#f4f4f5]">
               {locationName}
             </h1>
             <span className="text-xs text-[#8e8e98] font-mono tabular-nums">
@@ -271,19 +266,19 @@ export const App: React.FC = () => {
             </span>
           </div>
 
-          {/* Preset Switcher with Subtle Fade Mask on Mobile Overflow */}
-          <div className="relative min-w-0">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pr-6 lg:pr-0">
+          {/* Borderless Architectural Underline Station Switcher */}
+          <div className="relative min-w-0 -mb-px">
+            <div className="flex items-center gap-5 overflow-x-auto no-scrollbar pr-8 lg:pr-0">
               {PRESET_LOCATIONS.map((preset) => {
                 const isActive = Math.abs(lat - preset.lat) < 0.05 && Math.abs(lon - preset.lon) < 0.05;
                 return (
                   <button
                     key={preset.name}
                     onClick={() => handleSelectLocation(preset.lat, preset.lon, `${preset.name}, ${preset.country}`)}
-                    className={`px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-[colors,transform] duration-150 active:scale-[0.98] border ${
+                    className={`py-3 text-xs whitespace-nowrap transition-colors duration-150 border-b-2 ${
                       isActive
-                        ? 'bg-[#ededed] text-[#0e0f11] border-[#ededed] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]'
-                        : 'bg-[#151619] text-[#b4b4bc] border-white/[0.08] hover:border-white/[0.16] hover:text-[#f4f4f5]'
+                        ? 'text-[#f4f4f5] border-[#2dd4bf] font-medium'
+                        : 'text-[#8e8e98] border-transparent hover:text-[#f4f4f5]'
                     }`}
                   >
                     {preset.name}
@@ -291,13 +286,15 @@ export const App: React.FC = () => {
                 );
               })}
             </div>
-            <div className="pointer-events-none absolute top-0 right-0 bottom-0 w-8 bg-gradient-to-l from-[#0e0f11] to-transparent lg:hidden" />
+            <div className="pointer-events-none absolute top-0 right-0 bottom-0 w-8 bg-gradient-to-l from-[#0e0f12] to-transparent lg:hidden" />
           </div>
-        </section>
+        </div>
+      </div>
 
-        {/* Dismissible Alert Banner */}
+      {/* Main Flush Workbench Content */}
+      <main className="flex-1 max-w-[1680px] w-full mx-auto">
         {error && (
-          <div className="bg-[#231517] border border-rose-500/30 text-rose-200 px-4 py-3 rounded-xl flex items-center justify-between gap-3">
+          <div className="bg-[#231517] border-b border-rose-500/30 text-rose-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs sm:text-sm">
               <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" strokeWidth={1.5} />
               <span>{error}</span>
@@ -312,9 +309,9 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Primary Telemetry & Spatial Map Row */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div className="lg:col-span-7 min-w-0 w-full">
+        {/* Stage 1: Left Editorial Telemetry Spine (5 cols) + Prominent Full-Bleed Map Canvas (7 cols) */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 border-b border-white/[0.08]">
+          <div className="lg:col-span-5 lg:border-r border-white/[0.08] bg-[#101114] min-w-0">
             <PollutantCards
               data={airQuality}
               trends={trends}
@@ -323,7 +320,7 @@ export const App: React.FC = () => {
             />
           </div>
 
-          <div className="lg:col-span-5 min-w-0 w-full">
+          <div className="lg:col-span-7 min-w-0 bg-[#0b0c0e]">
             <AirMap
               lat={lat}
               lon={lon}
@@ -337,25 +334,24 @@ export const App: React.FC = () => {
           </div>
         </section>
 
-        {/* Asymmetric Analytical Time-Series (7 cols) & Predictive Model (5 cols) */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div className="lg:col-span-7 min-w-0">
+        {/* Stage 2: Asymmetric Analytical Time-Series (7 cols) & Predictive Model (5 cols) */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 border-b border-white/[0.08]">
+          <div className="lg:col-span-7 lg:border-r border-white/[0.08] border-b lg:border-b-0 min-w-0 bg-[#0b0c0e]">
             {isTrendsLoading && !trends ? (
-              <div className="h-[440px] rounded-xl border border-white/[0.08] bg-[#151619] p-5 flex flex-col justify-between animate-pulse">
+              <div className="h-[420px] p-6 flex flex-col justify-between animate-pulse">
                 <div className="flex justify-between items-center">
                   <div className="space-y-2">
                     <div className="h-4 w-40 bg-zinc-800 rounded" />
                     <div className="h-3 w-56 bg-zinc-800/70 rounded" />
                   </div>
-                  <div className="h-8 w-36 bg-zinc-800 rounded-lg" />
+                  <div className="h-8 w-36 bg-zinc-800 rounded" />
                 </div>
-                <div className="h-[260px] w-full bg-zinc-800/30 rounded-lg" />
-                <div className="h-3 w-64 bg-zinc-800/50 rounded mx-auto" />
+                <div className="h-[260px] w-full bg-zinc-800/30 rounded" />
               </div>
             ) : trends ? (
               <TrendChart data={trends} />
             ) : (
-              <div className="h-[440px] rounded-xl border border-white/[0.08] bg-[#151619] flex flex-col items-center justify-center p-6 text-center space-y-3">
+              <div className="h-[420px] flex flex-col items-center justify-center p-6 text-center space-y-3">
                 <TrendingUp className="w-6 h-6 text-[#8e8e98]" strokeWidth={1.5} />
                 <h3 className="text-sm font-medium text-[#f4f4f5]">7-Day Trend History Unavailable</h3>
                 <p className="text-xs text-[#8e8e98] max-w-sm">
@@ -365,7 +361,7 @@ export const App: React.FC = () => {
             )}
           </div>
 
-          <div className="lg:col-span-5 min-w-0">
+          <div className="lg:col-span-5 min-w-0 bg-[#0e0f12]">
             <ForecastChart
               data={forecast}
               isLoading={isForecastLoading}
@@ -374,7 +370,7 @@ export const App: React.FC = () => {
           </div>
         </section>
 
-        {/* Health & Exposure Guidance */}
+        {/* Stage 3: Health & Exposure Advisory Strip */}
         {airQuality && !isAirQualityLoading && (
           <Recommendations
             aqiValue={airQuality.us_aqi}
@@ -383,9 +379,9 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* Minimalist Footer */}
-      <footer className="border-t border-white/[0.08] bg-[#0e0f11] py-6 mt-8">
-        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8e8e98]">
+      {/* Flush Minimalist Footer */}
+      <footer className="border-t border-white/[0.08] bg-[#0b0c0e] py-5">
+        <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8e8e98]">
           <span className="font-medium text-[#b4b4bc]">AeroTrack</span>
           <span>Open-Meteo Atmospheric Observation Network · XGBoost Conformal Forecasting</span>
         </div>

@@ -39,13 +39,13 @@ const edgeThresholdLabel = (label: string, color: string, dy: number = 0) => ({ 
 export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, error }) => {
   if (isLoading) {
     return (
-      <div className="h-[440px] rounded-xl border border-white/[0.08] bg-[#151619] p-5 flex flex-col justify-between animate-pulse">
+      <div className="h-[420px] p-5 sm:p-6 flex flex-col justify-between animate-pulse">
         <div className="flex justify-between items-center">
           <div className="space-y-2">
             <div className="h-4 w-44 bg-zinc-800 rounded" />
             <div className="h-3 w-64 bg-zinc-800/70 rounded" />
           </div>
-          <div className="h-6 w-28 bg-zinc-800 rounded-md" />
+          <div className="h-6 w-28 bg-zinc-800 rounded" />
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-2 border-y border-white/[0.06]">
           {[1, 2, 3, 4].map((i) => (
@@ -55,7 +55,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
             </div>
           ))}
         </div>
-        <div className="h-[240px] w-full bg-zinc-800/30 rounded-lg" />
+        <div className="h-[240px] w-full bg-zinc-800/30 rounded" />
         <div className="h-3 w-56 bg-zinc-800/50 rounded mx-auto" />
       </div>
     );
@@ -63,7 +63,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
 
   if (!data) {
     return (
-      <div className="h-[440px] rounded-xl border border-white/[0.08] bg-[#151619] flex flex-col items-center justify-center text-center p-6 space-y-3">
+      <div className="h-[420px] flex flex-col items-center justify-center text-center p-6 space-y-3">
         <div className="w-10 h-10 rounded-lg bg-[#1d1f24] border border-white/[0.08] flex items-center justify-center text-amber-400">
           <AlertTriangle className="w-5 h-5" strokeWidth={1.5} />
         </div>
@@ -231,7 +231,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
   };
 
   return (
-    <div className="h-full rounded-xl border border-white/[0.08] bg-[#151619] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-5 flex flex-col justify-between space-y-4">
+    <div className="h-full p-5 sm:p-6 flex flex-col justify-between space-y-5">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -381,6 +381,10 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
         <span className="inline-flex items-center gap-2">
           <span className="w-2.5 h-0.5 bg-[#4cc38a]" />
           WHO Safe (15)
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="w-2.5 h-0.5 bg-amber-500" />
+          EPA Caution (35.5)
         </span>
       </div>
     </div>
