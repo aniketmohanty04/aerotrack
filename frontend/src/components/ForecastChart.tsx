@@ -19,25 +19,27 @@ interface ForecastChartProps {
   error?: string | null;
 }
 
-const rightEdgeLabel = (title: string, subtitle: string, color: string) => ({ viewBox }: any) => {
+const edgeThresholdLabel = (label: string, color: string, dy: number = 0) => ({ viewBox }: any) => {
   const x = (viewBox?.width ?? 0) + (viewBox?.x ?? 0) + 8;
-  const y = (viewBox?.y ?? 0) + ((viewBox?.height ?? 0) / 2);
+  const y = (viewBox?.y ?? 0) + ((viewBox?.height ?? 0) / 2) + dy;
   return (
-    <g>
-      <text x={x} y={y - 5} fill={color} fontSize={11} fontWeight={600} dominantBaseline="middle">
-        {title}
-      </text>
-      <text x={x} y={y + 8} fill="#71717a" fontSize={9.5} dominantBaseline="middle">
-        {subtitle}
-      </text>
-    </g>
+    <text
+      x={x}
+      y={y}
+      fill={color}
+      fontSize={11}
+      fontWeight={500}
+      dominantBaseline="middle"
+    >
+      {label}
+    </text>
   );
 };
 
 export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, error }) => {
   if (isLoading) {
     return (
-      <div className="h-[440px] rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-5 flex flex-col justify-between animate-pulse">
+      <div className="h-[440px] rounded-xl border border-white/[0.08] bg-[#151619] p-5 flex flex-col justify-between animate-pulse">
         <div className="flex justify-between items-center">
           <div className="space-y-2">
             <div className="h-4 w-44 bg-zinc-800 rounded" />
@@ -45,7 +47,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
           </div>
           <div className="h-6 w-28 bg-zinc-800 rounded-md" />
         </div>
-        <div className="grid grid-cols-4 gap-3 py-2 border-y border-zinc-800/70">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-2 border-y border-white/[0.06]">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="space-y-1.5">
               <div className="h-2.5 w-16 bg-zinc-800 rounded" />
@@ -54,22 +56,22 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
           ))}
         </div>
         <div className="h-[240px] w-full bg-zinc-800/30 rounded-lg" />
-        <div className="h-3 w-64 bg-zinc-800/50 rounded mx-auto" />
+        <div className="h-3 w-56 bg-zinc-800/50 rounded mx-auto" />
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="h-[440px] rounded-xl border border-zinc-800/90 bg-zinc-900/40 flex flex-col items-center justify-center text-center p-6 space-y-3">
-        <div className="w-10 h-10 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-400">
-          <AlertTriangle className="w-5 h-5" />
+      <div className="h-[440px] rounded-xl border border-white/[0.08] bg-[#151619] flex flex-col items-center justify-center text-center p-6 space-y-3">
+        <div className="w-10 h-10 rounded-lg bg-[#1d1f24] border border-white/[0.08] flex items-center justify-center text-amber-400">
+          <AlertTriangle className="w-5 h-5" strokeWidth={1.5} />
         </div>
-        <div className="space-y-1 max-w-md">
-          <h3 className="text-sm font-semibold text-zinc-200">
+        <div className="space-y-1.5 max-w-md">
+          <h3 className="text-sm font-medium text-[#f4f4f5]">
             Forecast Unavailable
           </h3>
-          <p className="text-xs text-zinc-400 leading-relaxed">
+          <p className="text-xs text-[#8e8e98] leading-relaxed">
             {error || 'Historical air quality observations are unavailable or insufficient for this location.'}
           </p>
         </div>
@@ -129,16 +131,16 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
   const lastPred = predValues[predValues.length - 1] ?? current_pm25;
 
   let trajectoryText = 'Stable';
-  let trajectoryColor = 'text-zinc-300';
+  let trajectoryColor = 'text-[#b4b4bc]';
   if (predRange < 3) {
     trajectoryText = 'Stable';
-    trajectoryColor = 'text-teal-400';
+    trajectoryColor = 'text-[#2dd4bf]';
   } else if (lastPred > firstPred) {
     trajectoryText = 'Rising';
     trajectoryColor = 'text-rose-400';
   } else if (lastPred < firstPred) {
     trajectoryText = 'Improving';
-    trajectoryColor = 'text-emerald-400';
+    trajectoryColor = 'text-[#4cc38a]';
   }
 
   const formatAxisTick = (tickVal: string) => {
@@ -199,24 +201,26 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
   ];
 
   const isConformal = data.interval_method === 'split_conformal_prediction';
+  const safeDy = roundedMax >= 150 ? 6 : 0;
+  const cautionDy = roundedMax >= 150 ? -6 : 0;
 
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       const point = payload[0].payload;
       return (
-        <div className="bg-[#111114] border border-zinc-800 p-3 rounded-lg shadow-xl text-xs space-y-1.5 min-w-[175px]">
-          <p className="text-zinc-400 text-[11px] font-mono border-b border-zinc-800/80 pb-1">
+        <div className="bg-[#191b1f] border border-white/[0.1] p-3 rounded-lg shadow-[0_12px_32px_rgba(0,0,0,0.6)] text-xs space-y-2 min-w-[180px]">
+          <p className="text-[#b4b4bc] font-mono border-b border-white/[0.08] pb-1.5">
             {point.display_date} · {point.display_time}
           </p>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-zinc-400">Expected PM2.5</span>
-            <span className="font-semibold text-teal-400 font-mono tabular-nums">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[#8e8e98]">Expected PM2.5</span>
+            <span className="font-medium text-[#2dd4bf] font-mono tabular-nums">
               {point.predicted_pm25} µg/m³
             </span>
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-zinc-400">{isConformal ? '90% Interval' : 'Range'}</span>
-            <span className="text-zinc-200 font-mono tabular-nums">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[#8e8e98]">{isConformal ? '90% Interval' : 'Estimate range'}</span>
+            <span className="text-[#f4f4f5] font-mono tabular-nums">
               {point.lower_bound}–{point.upper_bound}
             </span>
           </div>
@@ -227,71 +231,72 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
   };
 
   return (
-    <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-5 space-y-4">
+    <div className="h-full rounded-xl border border-white/[0.08] bg-[#151619] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-5 flex flex-col justify-between space-y-4">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm sm:text-base font-semibold text-zinc-100">
+          <h2 className="text-base font-medium text-[#f4f4f5]">
             24-Hour PM2.5 Forecast
           </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-xs text-[#8e8e98] mt-1">
             {data.data_source === 'live_open_meteo'
-              ? 'Open-Meteo CAMS atmospheric model · 90% uncertainty band'
-              : `XGBoost autoregressive rollout · ${days_trained}d (${training_samples} samples)`}
+              ? 'Open-Meteo CAMS numerical horizon'
+              : `Conformal XGBoost · ${days_trained}d (${training_samples} samples)`}
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-md bg-zinc-950 text-zinc-300 border border-zinc-800 self-start sm:self-auto">
-          <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
+        <span className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-lg bg-[#0e0f11] text-[#b4b4bc] border border-white/[0.08] self-start sm:self-auto whitespace-nowrap">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#2dd4bf]" />
           {data.data_source === 'live_open_meteo' ? 'Numerical CAMS' : 'Conformal XGBoost'}
         </span>
       </div>
 
       {/* Inline KPI Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-2 border-y border-zinc-800/80 py-2.5 sm:divide-x sm:divide-zinc-800/80">
-        <div className="sm:pr-3">
-          <span className="text-[11px] text-zinc-500 block">Current PM2.5</span>
-          <span className="text-sm font-semibold text-zinc-100 font-mono tabular-nums">
-            {current_pm25} <span className="text-[10px] text-zinc-500 font-normal">µg/m³</span>
+      <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-y-3 border-y border-white/[0.08] py-3 xl:divide-x xl:divide-white/[0.08]">
+        <div className="xl:pr-2">
+          <span className="text-xs text-[#8e8e98] block">Current</span>
+          <span className="text-sm font-medium text-[#f4f4f5] font-mono tabular-nums mt-0.5 block">
+            {current_pm25} <span className="text-xs text-[#8e8e98] font-normal">µg/m³</span>
           </span>
         </div>
-        <div className="sm:px-3">
-          <span className="text-[11px] text-zinc-500 block">24h Mean</span>
-          <span className="text-sm font-semibold text-teal-400 font-mono tabular-nums">
-            {forecast_average} <span className="text-[10px] text-zinc-500 font-normal">µg/m³</span>
+        <div className="xl:px-2">
+          <span className="text-xs text-[#8e8e98] block">24h mean</span>
+          <span className="text-sm font-medium text-[#2dd4bf] font-mono tabular-nums mt-0.5 block">
+            {forecast_average} <span className="text-xs text-[#8e8e98] font-normal">µg/m³</span>
           </span>
         </div>
-        <div className="sm:px-3">
-          <span className="text-[11px] text-zinc-500 block">90% Interval</span>
-          <span className="text-sm font-semibold text-zinc-100 font-mono tabular-nums">
+        <div className="xl:px-2">
+          <span className="text-xs text-[#8e8e98] block">90% range</span>
+          <span className="text-sm font-medium text-[#f4f4f5] font-mono tabular-nums mt-0.5 block">
             {p10Min}–{p90Max}
           </span>
         </div>
-        <div className="sm:pl-3">
-          <span className="text-[11px] text-zinc-500 block">24h Trajectory</span>
-          <span className={`text-sm font-semibold font-mono tabular-nums whitespace-nowrap ${trajectoryColor}`}>
-            {trajectoryText} <span className="text-xs font-normal opacity-80">({lastPred - firstPred >= 0 ? '+' : ''}{(lastPred - firstPred).toFixed(1)})</span>
+        <div className="xl:pl-2">
+          <span className="text-xs text-[#8e8e98] block">Trajectory</span>
+          <span className={`text-sm font-medium font-mono tabular-nums whitespace-nowrap mt-0.5 block ${trajectoryColor}`}>
+            {trajectoryText} ({lastPred - firstPred >= 0 ? '+' : ''}{(lastPred - firstPred).toFixed(1)})
           </span>
         </div>
       </div>
 
       {/* Recharts Canvas */}
-      <div className="h-[250px] w-full">
+      <div className="h-[260px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 14, right: 92, left: -10, bottom: 4 }}>
+          <ComposedChart data={chartData} margin={{ top: 14, right: 86, left: -12, bottom: 4 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
             <XAxis
               dataKey="display_time"
               stroke="#52525b"
-              tick={{ fontSize: 11, fill: '#71717a' }}
+              tick={{ fontSize: 11, fill: '#8e8e98' }}
               tickLine={false}
               tickFormatter={formatAxisTick}
-              interval={3}
+              interval="preserveStartEnd"
+              minTickGap={36}
               padding={{ left: 8, right: 8 }}
             />
             <YAxis
               stroke="#52525b"
-              tick={{ fontSize: 11, fill: '#71717a' }}
+              tick={{ fontSize: 11, fill: '#8e8e98' }}
               tickLine={false}
               axisLine={false}
               domain={[0, roundedMax]}
@@ -301,38 +306,38 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
 
             <ReferenceLine
               y={15}
-              stroke="#10b981"
-              strokeOpacity={0.7}
+              stroke="#4cc38a"
+              strokeOpacity={0.75}
               strokeWidth={1.5}
-              label={rightEdgeLabel('Safe 15', 'WHO 24h', '#10b981')}
+              label={edgeThresholdLabel('Safe 15', '#4cc38a', safeDy)}
             />
             <ReferenceLine
               y={35.5}
               stroke="#f59e0b"
-              strokeOpacity={0.7}
+              strokeOpacity={0.75}
               strokeWidth={1.5}
-              label={rightEdgeLabel('Caution 35.5', 'EPA USG', '#f59e0b')}
+              label={edgeThresholdLabel('Caution 35.5', '#f59e0b', cautionDy)}
             />
             <ReferenceLine
               x="Now"
-              stroke="#71717a"
+              stroke="#8e8e98"
               strokeWidth={1}
               strokeDasharray="3 3"
-              label={{ value: 'Now', fill: '#a1a1aa', fontSize: 10, position: 'insideTopLeft' }}
+              label={{ value: 'Now', fill: '#b4b4bc', fontSize: 11, position: 'insideTopLeft' }}
             />
 
-            {/* Calm Neutral/Teal Confidence Band */}
+            {/* Calm Teal Confidence Envelope */}
             <Area
               type="monotone"
               dataKey="confidence_range"
-              fill="#14b8a6"
-              fillOpacity={0.08}
+              fill="#2dd4bf"
+              fillOpacity={0.09}
               stroke="none"
             />
             <Line
               type="monotone"
               dataKey="upper_bound"
-              stroke="#14b8a6"
+              stroke="#2dd4bf"
               strokeWidth={1}
               strokeOpacity={0.35}
               strokeDasharray="3 3"
@@ -342,7 +347,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
             <Line
               type="monotone"
               dataKey="lower_bound"
-              stroke="#14b8a6"
+              stroke="#2dd4bf"
               strokeWidth={1}
               strokeOpacity={0.35}
               strokeDasharray="3 3"
@@ -356,30 +361,26 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
               dataKey="predicted_pm25"
               stroke="#2dd4bf"
               strokeWidth={2}
-              dot={{ r: 3, fill: '#2dd4bf', stroke: '#09090b', strokeWidth: 1.5 }}
+              dot={{ r: 3, fill: '#2dd4bf', stroke: '#0e0f11', strokeWidth: 1.5 }}
               activeDot={{ r: 5, fill: '#2dd4bf', stroke: '#ffffff', strokeWidth: 2 }}
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Minimalist Legend */}
-      <div className="flex items-center justify-center gap-5 text-[11px] text-zinc-500 pt-1 flex-wrap">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-0.5 bg-teal-400 rounded" />
+      {/* Clean Legend */}
+      <div className="flex items-center justify-center gap-5 text-xs text-[#8e8e98] pt-1 flex-wrap">
+        <span className="inline-flex items-center gap-2">
+          <span className="w-3 h-0.5 bg-[#2dd4bf] rounded" />
           Predicted PM2.5
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-2 rounded-sm bg-teal-500/20 border border-teal-500/40" />
+        <span className="inline-flex items-center gap-2">
+          <span className="w-3 h-2 rounded-sm bg-[#2dd4bf]/20 border border-[#2dd4bf]/40" />
           {isConformal ? '90% Conformal Band' : 'Estimate Range'}
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-0.5 bg-emerald-500/80" />
+        <span className="inline-flex items-center gap-2">
+          <span className="w-2.5 h-0.5 bg-[#4cc38a]" />
           WHO Safe (15)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-0.5 bg-amber-500/80" />
-          EPA Caution (35.5)
         </span>
       </div>
     </div>

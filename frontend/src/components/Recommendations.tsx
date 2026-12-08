@@ -5,9 +5,7 @@ import {
   Wind,
   Shield,
   Home,
-  CheckCircle2,
   AlertTriangle,
-  XCircle,
   HelpCircle,
 } from 'lucide-react';
 
@@ -229,27 +227,42 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
 
   const cards = getGuidance(aqiValue);
 
+  const getCategoryIcon = (category: ActionCard['category']) => {
+    switch (category) {
+      case 'outdoor':
+        return <Wind className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
+      case 'ventilation':
+        return <Home className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
+      case 'mask':
+        return <Shield className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
+      case 'sensitive':
+        return <HeartPulse className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
+      default:
+        return <HelpCircle className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
+    }
+  };
+
   const getStatusBadge = (card: ActionCard) => {
     if (card.status === 'danger') {
       switch (card.category) {
         case 'ventilation':
           return (
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-sky-400">
-              <Home className="w-3 h-3" /> Adjust
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-sky-400" /> Adjust
             </span>
           );
         case 'mask':
           return (
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-orange-400">
-              <Shield className="w-3 h-3" /> Recommended
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-orange-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-orange-400" /> Recommended
             </span>
           );
         case 'outdoor':
         case 'sensitive':
         default:
           return (
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-rose-400">
-              <XCircle className="w-3 h-3" /> Restrict
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-400" /> Restrict
             </span>
           );
       }
@@ -257,36 +270,36 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
 
     if (card.status === 'caution') {
       return (
-        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-400">
-          <AlertTriangle className="w-3 h-3" /> Caution
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" /> Caution
         </span>
       );
     }
 
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-400">
-        <CheckCircle2 className="w-3 h-3" /> Safe
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4cc38a]">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#4cc38a]" /> Safe
       </span>
     );
   };
 
   return (
-    <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-5 space-y-4">
+    <div className="rounded-xl border border-white/[0.08] bg-[#151619] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm sm:text-base font-semibold text-zinc-100">
+          <h2 className="text-base font-medium text-[#f4f4f5]">
             Health &amp; Exposure Guidance
           </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            WHO &amp; EPA advisory for current reading ({aqiInfo.category})
+          <p className="text-xs text-[#8e8e98] mt-1">
+            WHO &amp; EPA protective measures for current station reading
           </p>
         </div>
         <span
-          className="text-[11px] font-medium px-2.5 py-0.5 rounded-md border self-start sm:self-auto"
+          className="text-xs font-medium px-2.5 py-1 rounded-md border self-start sm:self-auto"
           style={{
-            backgroundColor: `${aqiInfo.color}15`,
+            backgroundColor: `${aqiInfo.color}18`,
             color: aqiInfo.color,
-            borderColor: `${aqiInfo.color}35`,
+            borderColor: `${aqiInfo.color}40`,
           }}
         >
           {aqiInfo.category}
@@ -297,17 +310,17 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ aqiValue, aqiI
         {cards.map((card, idx) => (
           <div
             key={idx}
-            className="rounded-lg border border-zinc-800/80 bg-[#09090b]/60 p-4 flex flex-col justify-between space-y-3 hover:border-zinc-700/80 transition-colors"
+            className="rounded-lg border border-white/[0.08] bg-[#101114] p-4 flex flex-col justify-between space-y-3 hover:border-white/[0.15] transition-colors duration-150"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-zinc-400 flex-shrink-0">{card.icon}</span>
-                <h3 className="text-xs font-semibold text-zinc-100 truncate">{card.title}</h3>
+                <span className="flex-shrink-0">{getCategoryIcon(card.category)}</span>
+                <h3 className="text-xs font-medium text-[#f4f4f5] truncate">{card.title}</h3>
               </div>
               {getStatusBadge(card)}
             </div>
 
-            <p className="text-xs text-zinc-400 leading-relaxed">
+            <p className="text-xs text-[#b4b4bc] leading-relaxed">
               {card.advice}
             </p>
           </div>

@@ -159,17 +159,17 @@ function mapPhotonFeatures(features: any[]): SearchResult[] {
 const CategoryIcon: React.FC<{ type?: SearchResult['iconType'] }> = ({ type }) => {
   switch (type) {
     case 'city':
-      return <Building2 className="w-3.5 h-3.5 text-zinc-400" />;
+      return <Building2 className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
     case 'transit':
-      return <TrainFront className="w-3.5 h-3.5 text-zinc-400" />;
+      return <TrainFront className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
     case 'education':
-      return <GraduationCap className="w-3.5 h-3.5 text-zinc-400" />;
+      return <GraduationCap className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
     case 'park':
-      return <Trees className="w-3.5 h-3.5 text-zinc-400" />;
+      return <Trees className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
     case 'street':
-      return <Navigation className="w-3.5 h-3.5 text-zinc-400" />;
+      return <Navigation className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
     default:
-      return <MapPin className="w-3.5 h-3.5 text-zinc-400" />;
+      return <MapPin className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />;
   }
 };
 
@@ -451,9 +451,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect, biasLat, biasLon
   );
 
   return (
-    <div ref={containerRef} className="relative w-full sm:w-80 md:w-[400px]">
+    <div ref={containerRef} className="relative w-full sm:w-80 md:w-[380px]">
       <div className="relative flex items-center">
-        <Search className="absolute left-3 w-3.5 h-3.5 text-zinc-500 pointer-events-none" />
+        <Search className="absolute left-3 w-4 h-4 text-[#8e8e98] pointer-events-none" strokeWidth={1.5} />
         <input
           ref={inputRef}
           type="text"
@@ -471,8 +471,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect, biasLat, biasLon
           }}
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder="Search city, campus, landmark, or address..."
-          className="w-full bg-zinc-900/90 border border-zinc-800 focus:border-zinc-500 focus:bg-zinc-900 focus:outline-none rounded-lg pl-9 pr-16 py-1.5 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 transition-colors"
+          placeholder="Search"
+          className="w-full bg-[#151619] border border-white/[0.08] focus:border-white/25 focus:bg-[#191b1f] focus:outline-none rounded-lg pl-9 pr-16 py-2 text-xs sm:text-sm text-[#f4f4f5] placeholder-[#8e8e98] transition-colors duration-150"
         />
 
         {/* Right Controls: Clear, Loading Spinner, and GPS Locate */}
@@ -487,67 +487,67 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect, biasLat, biasLon
                 setSearchError(null);
                 inputRef.current?.focus();
               }}
-              className="p-1 rounded hover:bg-zinc-800 text-zinc-500 hover:text-zinc-200 transition-colors"
+              className="p-1 rounded hover:bg-[#23252a] text-[#8e8e98] hover:text-[#f4f4f5] transition-colors"
               title="Clear search"
               aria-label="Clear search"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           )}
-          {isLoading && <Loader2 className="w-3.5 h-3.5 text-zinc-400 animate-spin mr-1" />}
+          {isLoading && <Loader2 className="w-4 h-4 text-[#8e8e98] animate-spin mr-1" strokeWidth={1.5} />}
           <button
             type="button"
             onClick={handleUseCurrentLocation}
             disabled={isLocating}
-            className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-teal-400 transition-colors disabled:opacity-50"
+            className="p-1 rounded hover:bg-[#23252a] text-[#8e8e98] hover:text-[#2dd4bf] transition-colors disabled:opacity-50"
             title="Use my current location"
             aria-label="Use my current location"
           >
             {isLocating ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-teal-400" />
+              <Loader2 className="w-4 h-4 animate-spin text-[#2dd4bf]" strokeWidth={1.5} />
             ) : (
-              <LocateFixed className="w-3.5 h-3.5" />
+              <LocateFixed className="w-4 h-4" strokeWidth={1.5} />
             )}
           </button>
         </div>
       </div>
 
-      {/* Google-Maps-Style Autocomplete Dropdown */}
+      {/* Autocomplete Dropdown */}
       {showDropdown && (
-        <div className="absolute top-full left-0 right-0 mt-1.5 bg-[#111114] border border-zinc-800 rounded-lg shadow-2xl z-[500] overflow-hidden divide-y divide-zinc-800/70 max-h-80 overflow-y-auto">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-[#191b1f] border border-white/[0.1] rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.65)] z-[100] overflow-hidden divide-y divide-white/[0.06] max-h-80 overflow-y-auto">
           {/* Quick Current Location Row when search is empty */}
           {trimmedQuery.length < 2 && (
             <button
               type="button"
               onClick={handleUseCurrentLocation}
               disabled={isLocating}
-              className="w-full text-left px-3.5 py-2.5 text-xs text-teal-400 hover:bg-zinc-800/70 flex items-center gap-2.5 transition-colors"
+              className="w-full text-left px-4 py-3 text-xs text-[#2dd4bf] hover:bg-[#23252a] flex items-center gap-2.5 transition-colors"
             >
-              <LocateFixed className="w-3.5 h-3.5 flex-shrink-0" />
+              <LocateFixed className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
               <span className="font-medium">
-                {isLocating ? 'Detecting your current location...' : 'Use current location'}
+                {isLocating ? 'Detecting your current location' : 'Use current location'}
               </span>
             </button>
           )}
 
           {searchError && (
-            <div className="px-3.5 py-2.5 text-xs text-amber-400 flex items-center gap-2">
-              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+            <div className="px-4 py-3 text-xs text-amber-400 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
               <span>{searchError}</span>
             </div>
           )}
 
           {!searchError && trimmedQuery.length >= 2 && results.length === 0 && !isLoading && (
-            <div className="px-3.5 py-3 text-xs text-zinc-500 flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+            <div className="px-4 py-3 text-xs text-[#8e8e98] flex items-center gap-2">
+              <MapPin className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
               <span>No places found for &quot;{trimmedQuery}&quot;</span>
             </div>
           )}
 
           {/* Recent Searches Header */}
           {showRecent && (
-            <div className="px-3.5 py-1.5 flex items-center justify-between bg-zinc-950/60">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+            <div className="px-4 py-2 flex items-center justify-between bg-[#151619]">
+              <span className="text-xs font-medium text-[#8e8e98]">
                 Recent
               </span>
               <button
@@ -558,7 +558,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect, biasLat, biasLon
                     localStorage.removeItem(RECENT_STORAGE_KEY);
                   } catch {}
                 }}
-                className="text-[10px] text-zinc-500 hover:text-zinc-300 transition-colors"
+                className="text-xs text-[#8e8e98] hover:text-[#f4f4f5] transition-colors"
               >
                 Clear
               </button>
@@ -576,24 +576,24 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect, biasLat, biasLon
                 type="button"
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => handleSelectSuggestion(item)}
-                className={`w-full text-left px-3.5 py-2.5 text-xs flex items-center justify-between gap-3 transition-colors focus:outline-none ${
-                  isHighlighted ? 'bg-zinc-800/80 text-white' : 'text-zinc-300 hover:bg-zinc-800/60'
+                className={`w-full text-left px-4 py-3 text-xs flex items-center justify-between gap-3 transition-colors focus:outline-none ${
+                  isHighlighted ? 'bg-[#23252a] text-[#f4f4f5]' : 'text-[#b4b4bc] hover:bg-[#23252a]/70'
                 }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="w-7 h-7 rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center flex-shrink-0">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-7 h-7 rounded-lg bg-[#151619] border border-white/[0.08] flex items-center justify-center flex-shrink-0">
                     {isRecentMode ? (
-                      <Clock className="w-3.5 h-3.5 text-zinc-500" />
+                      <Clock className="w-4 h-4 text-[#8e8e98]" strokeWidth={1.5} />
                     ) : (
                       <CategoryIcon type={item.iconType} />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-zinc-200 font-medium">
+                    <div className="truncate text-[#f4f4f5] font-medium">
                       {isRecentMode ? item.name : highlightMatch(item.name, trimmedQuery)}
                     </div>
                     {item.subtitle && (
-                      <div className="truncate text-[11px] text-zinc-500 mt-0.5">
+                      <div className="truncate text-xs text-[#8e8e98] mt-0.5">
                         {item.subtitle}
                       </div>
                     )}
@@ -601,7 +601,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect, biasLat, biasLon
                 </div>
 
                 {item.categoryLabel && (
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-900 text-zinc-400 border border-zinc-800 flex-shrink-0">
+                  <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-[#151619] text-[#8e8e98] border border-white/[0.08] flex-shrink-0">
                     {item.categoryLabel}
                   </span>
                 )}
