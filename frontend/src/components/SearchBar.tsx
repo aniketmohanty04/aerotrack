@@ -472,7 +472,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect, biasLat, biasLon
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder="Search"
-          className="w-full bg-[#151619] border border-white/[0.08] focus:border-white/25 focus:bg-[#191b1f] focus:outline-none rounded-lg pl-9 pr-16 py-2 text-xs sm:text-sm text-[#f4f4f5] placeholder-[#8e8e98] transition-colors duration-150"
+          className="w-full bg-[#151619] border border-white/[0.08] focus:border-white/25 focus:bg-[#191b1f] focus:outline-none rounded-lg pl-9 pr-16 py-2 text-base sm:text-sm text-[#f4f4f5] placeholder-[#8e8e98] transition-colors duration-150"
         />
 
         {/* Right Controls: Clear, Loading Spinner, and GPS Locate */}
@@ -487,7 +487,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect, biasLat, biasLon
                 setSearchError(null);
                 inputRef.current?.focus();
               }}
-              className="p-1 rounded hover:bg-[#23252a] text-[#8e8e98] hover:text-[#f4f4f5] transition-colors"
+              className="p-1.5 sm:p-1 rounded hover:bg-[#23252a] text-[#8e8e98] hover:text-[#f4f4f5] transition-colors"
               title="Clear search"
               aria-label="Clear search"
             >
@@ -499,7 +499,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect, biasLat, biasLon
             type="button"
             onClick={handleUseCurrentLocation}
             disabled={isLocating}
-            className="p-1 rounded hover:bg-[#23252a] text-[#8e8e98] hover:text-[#2dd4bf] transition-colors disabled:opacity-50"
+            className="p-1.5 sm:p-1 rounded hover:bg-[#23252a] text-[#8e8e98] hover:text-[#2dd4bf] transition-colors disabled:opacity-50"
             title="Use my current location"
             aria-label="Use my current location"
           >
@@ -512,9 +512,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSelect, biasLat, biasLon
         </div>
       </div>
 
-      {/* Autocomplete Dropdown */}
+      {/* Autocomplete Dropdown — full-width floating sheet on mobile */}
       {showDropdown && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-[#191b1f] border border-white/[0.1] rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.65)] z-[100] overflow-hidden divide-y divide-white/[0.06] max-h-80 overflow-y-auto">
+        <div className="fixed left-3 right-3 top-[60px] sm:inset-x-auto sm:absolute sm:top-full sm:left-0 sm:right-0 sm:mt-2 bg-[#191b1f] border border-white/[0.1] rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.65)] z-[100] overflow-hidden divide-y divide-white/[0.06] max-h-[70vh] sm:max-h-80 overflow-y-auto">
           {/* Quick Current Location Row when search is empty */}
           {trimmedQuery.length < 2 && (
             <button

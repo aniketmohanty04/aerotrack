@@ -313,9 +313,9 @@ export const PollutantCards: React.FC<PollutantCardsProps> = ({ data, trends, is
             <div
               key={key}
               className={`p-4 sm:p-5 transition-colors duration-150 hover:bg-white/[0.025] flex flex-col justify-between gap-2.5 border-white/[0.06] ${
-                idx < 3 ? 'border-b' : ''
-              } ${idx < 4 ? 'sm:border-b' : ''} ${
-                idx % 2 === 0 ? 'border-r' : 'sm:border-r'
+                idx < 4 ? 'border-b' : ''
+              } ${idx === 3 ? 'sm:border-b-0' : ''} ${
+                idx % 2 === 0 ? 'border-r' : 'border-r-0 sm:border-r'
               } ${idx % 3 === 2 ? 'sm:border-r-0' : ''}`}
             >
               {/* Top Row */}

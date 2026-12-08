@@ -256,8 +256,8 @@ export const App: React.FC = () => {
 
       {/* Flush Station Context & Borderless Underline Tab Bar */}
       <div className="border-b border-white/[0.08] bg-[#0e0f12]">
-        <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-2 lg:gap-6">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
+        <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-1 lg:gap-6">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 pt-3 pb-1 lg:py-3">
             <h1 className="text-lg sm:text-xl font-medium tracking-[-0.015em] text-[#f4f4f5]">
               {locationName}
             </h1>
@@ -380,7 +380,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* Flush Minimalist Footer */}
-      <footer className="border-t border-white/[0.08] bg-[#0b0c0e] py-5">
+      <footer className="border-t border-white/[0.08] bg-[#0b0c0e] py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8e8e98]">
           <span className="font-medium text-[#b4b4bc]">AeroTrack</span>
           <span>Open-Meteo Atmospheric Observation Network · XGBoost Conformal Forecasting</span>

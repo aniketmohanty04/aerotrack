@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ResponsiveContainer,
   Line,
@@ -37,6 +37,17 @@ const edgeThresholdLabel = (label: string, color: string, dy: number = 0) => ({ 
 };
 
 export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, error }) => {
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   if (isLoading) {
     return (
       <div className="h-[420px] p-5 sm:p-6 flex flex-col justify-between animate-pulse">
@@ -280,9 +291,12 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
       </div>
 
       {/* Recharts Canvas */}
-      <div className="h-[260px] w-full">
+      <div className="h-[220px] sm:h-[260px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 14, right: 86, left: -12, bottom: 4 }}>
+          <ComposedChart
+            data={chartData}
+            margin={isMobile ? { top: 12, right: 44, left: -18, bottom: 4 } : { top: 14, right: 86, left: -12, bottom: 4 }}
+          >
             <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
             <XAxis
               dataKey="display_time"
@@ -291,7 +305,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
               tickLine={false}
               tickFormatter={formatAxisTick}
               interval="preserveStartEnd"
-              minTickGap={36}
+              minTickGap={isMobile ? 42 : 36}
               padding={{ left: 8, right: 8 }}
             />
             <YAxis
@@ -309,14 +323,14 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({ data, isLoading, e
               stroke="#4cc38a"
               strokeOpacity={0.75}
               strokeWidth={1.5}
-              label={edgeThresholdLabel('Safe 15', '#4cc38a', safeDy)}
+              label={edgeThresholdLabel(isMobile ? '15' : 'Safe 15', '#4cc38a', safeDy)}
             />
             <ReferenceLine
               y={35.5}
               stroke="#f59e0b"
               strokeOpacity={0.75}
               strokeWidth={1.5}
-              label={edgeThresholdLabel('Caution 35.5', '#f59e0b', cautionDy)}
+              label={edgeThresholdLabel(isMobile ? '35.5' : 'Caution 35.5', '#f59e0b', cautionDy)}
             />
             <ReferenceLine
               x="Now"

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -76,6 +76,17 @@ export function prepareTrendChartData(
 
 export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
   const [metric, setMetric] = useState<'pm2_5' | 'us_aqi'>('pm2_5');
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const { trends, stats } = data;
 
   const highestAqiOfDay = React.useMemo(() => {
@@ -246,9 +257,12 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
       </div>
 
       {/* Recharts Canvas */}
-      <div className="h-[260px] w-full">
+      <div className="h-[220px] sm:h-[260px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 14, right: 86, left: -12, bottom: 4 }}>
+          <ComposedChart
+            data={chartData}
+            margin={isMobile ? { top: 12, right: 44, left: -18, bottom: 4 } : { top: 14, right: 86, left: -12, bottom: 4 }}
+          >
             <defs>
               <linearGradient id="trendAreaFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={dataLineColor} stopOpacity={0.16} />
@@ -261,8 +275,8 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
               stroke="#52525b"
               tick={{ fontSize: 11, fill: '#8e8e98' }}
               tickLine={false}
-              interval="preserveStartEnd"
-              minTickGap={40}
+              interval={Math.max(1, Math.floor(trends.length / (isMobile ? 4 : 7)))}
+              minTickGap={isMobile ? 40 : 52}
               tickFormatter={formatTrendDate}
               padding={{ left: 8, right: 8 }}
             />
@@ -283,14 +297,14 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
                   stroke="#4cc38a"
                   strokeOpacity={0.75}
                   strokeWidth={1.5}
-                  label={edgeThresholdLabel('Safe 15', '#4cc38a', safeDy)}
+                  label={edgeThresholdLabel(isMobile ? '15' : 'Safe 15', '#4cc38a', safeDy)}
                 />
                 <ReferenceLine
                   y={35.5}
                   stroke="#f59e0b"
                   strokeOpacity={0.75}
                   strokeWidth={1.5}
-                  label={edgeThresholdLabel('Caution 35.5', '#f59e0b', cautionDy)}
+                  label={edgeThresholdLabel(isMobile ? '35.5' : 'Caution 35.5', '#f59e0b', cautionDy)}
                 />
               </>
             )}
